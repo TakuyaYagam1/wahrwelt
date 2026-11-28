@@ -416,11 +416,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795654287,
-        "narHash": "sha256-F5pVu/U/0NpmPn1Vim2FD5rXBF4lVa9yBz8gWrC6RzE=",
+        "lastModified": 1795893588,
+        "narHash": "sha256-o3fJ+J0gmovSeQAm8XbA3C5ESzDlvHV4NLxQiSBbesA=",
         "owner": "DaHL-gh",
         "repo": "happ-nix",
-        "rev": "8be40be75cf70b7719b18a36aac00dd40a6a842b",
+        "rev": "b77dd1c7f9305c790dfc4f21445931ad505e3d95",
         "type": "github"
       },
       "original": {
