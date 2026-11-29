@@ -170,11 +170,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795897560,
-        "narHash": "sha256-iXt2glIC4u0O/tEUdmqTaRKMMSI6UKoYb2p98IBTbfE=",
+        "lastModified": 1795930624,
+        "narHash": "sha256-wjeCE08XCxTBVUpX4nBpKmDMr+x77m2nIJiQxnCIfeo=",
         "owner": "ilysenko",
         "repo": "codex-desktop-linux",
-        "rev": "7b212deefcab399c000e4faba4511156b16fd575",
+        "rev": "caf5d92e36a737704e4e975b997f1aefbf0374fd",
         "type": "github"
       },
       "original": {
