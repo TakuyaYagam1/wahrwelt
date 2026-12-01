@@ -228,6 +228,8 @@ assert_video_backend_fixture() {
   if [ ! -s "$function_file" ]; then
     fail "video backend fixture could not load the verifier simulation"
   fi
+  # Positional arguments are expanded by the child Bash.
+  # shellcheck disable=SC2016
   if ! output="$(END4_TEST_USE_CONFIG_HELPER="$use_helper" \
     END4_TEST_MPVPAPER_FLAGS="$mpvpaper_flags" \
     "$(command -v bash)" -e -c 'source "$1"; run_end4_video_backend_simulation "$2" "$3"' \
