@@ -230,7 +230,7 @@ assert_video_backend_fixture() {
   fi
   if ! output="$(END4_TEST_USE_CONFIG_HELPER="$use_helper" \
     END4_TEST_MPVPAPER_FLAGS="$mpvpaper_flags" \
-    bash -e -c 'source "$1"; run_end4_video_backend_simulation "$2" "$3"' \
+    "$(command -v bash)" -e -c 'source "$1"; run_end4_video_backend_simulation "$2" "$3"' \
     end4-video-backend-test "$function_file" \
     "$fixture/scripts/wallpapers/video-backend-reconcile.sh" \
     "$fixture/scripts/colors/switchwall.sh" 2>&1)"; then

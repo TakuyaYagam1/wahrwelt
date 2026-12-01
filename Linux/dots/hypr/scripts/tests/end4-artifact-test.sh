@@ -775,11 +775,13 @@ run_end4_video_backend_simulation() {
     '  stop) rm -f -- "$END4_TEST_SCOPE_ACTIVE" ;;' \
     '  *) exit 1 ;;' \
     'esac' >"$fakebin/systemctl"
+  # Drain stdout until the background mpvpaper stubs have closed it and logged their argv.
   # shellcheck disable=SC2016
   printf '%s\n' "#!${BASH}" \
     'printf "setsid:%s\n" "$*" >>"$END4_TEST_LOG"' \
     'if [ "${1:-}" = --fork ]; then shift; fi' \
-    '"$@"' >"$fakebin/setsid"
+    'set -o pipefail' \
+    '"$@" | cat' >"$fakebin/setsid"
   cp "$switchwall" "$generated_switchwall"
   if [ -f "$source_script_dir/../lib/config.sh" ]; then
     cp "$source_script_dir/../lib/config.sh" "$fixture/scripts/lib/config.sh"
