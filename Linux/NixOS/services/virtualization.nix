@@ -100,6 +100,12 @@ in
         };
       };
 
+      # Avoid racing the generated address unit against vboxnet0 recreation during a switch.
+      systemd.services."network-addresses-vboxnet0" = {
+        requires = [ "vboxnet0.service" ];
+        after = [ "vboxnet0.service" ];
+      };
+
       systemd.services.libvirt-default-network = {
         description = "Ensure libvirt default network is active";
         wantedBy = [ "multi-user.target" ];
