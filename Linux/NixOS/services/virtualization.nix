@@ -78,10 +78,6 @@ in
 
       programs.virt-manager.enable = true;
 
-      systemd.tmpfiles.rules = [
-        "d ${cfg.user.homeDirectory}/VMShare 0750 ${cfg.user.username} users - -"
-      ];
-
       virtualisation = {
         libvirtd = {
           enable = true;
@@ -100,46 +96,54 @@ in
         };
       };
 
-      # Avoid racing the generated address unit against vboxnet0 recreation during a switch.
-      systemd.services."network-addresses-vboxnet0" = {
-        requires = [ "vboxnet0.service" ];
-        after = [ "vboxnet0.service" ];
-      };
-
-      systemd.services.libvirt-default-network = {
-        description = "Ensure libvirt default network is active";
-        wantedBy = [ "multi-user.target" ];
-        requires = [ "libvirtd.service" ];
-        after = [ "libvirtd.service" ];
-        path = with pkgs; [
-          gnugrep
-          libvirt
+      systemd = {
+        tmpfiles.rules = [
+          "d ${cfg.user.homeDirectory}/VMShare 0750 ${cfg.user.username} users - -"
         ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
+
+        services = {
+          # Avoid racing the generated address unit against vboxnet0 recreation during a switch.
+          "network-addresses-vboxnet0" = {
+            requires = [ "vboxnet0.service" ];
+            after = [ "vboxnet0.service" ];
+          };
+
+          libvirt-default-network = {
+            description = "Ensure libvirt default network is active";
+            wantedBy = [ "multi-user.target" ];
+            requires = [ "libvirtd.service" ];
+            after = [ "libvirtd.service" ];
+            path = with pkgs; [
+              gnugrep
+              libvirt
+            ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+            };
+            script = ''
+              virsh_qemu() {
+                virsh -c qemu:///system "$@"
+              }
+
+              network_active() {
+                virsh_qemu net-info default | grep -Eq '^Active:[[:space:]]+yes$'
+              }
+
+              if ! virsh_qemu net-info default >/dev/null 2>&1; then
+                virsh_qemu net-define /var/lib/libvirt/qemu/networks/default.xml
+              fi
+
+              virsh_qemu net-autostart default
+
+              if ! network_active; then
+                virsh_qemu net-start default || true
+              fi
+
+              network_active
+            '';
+          };
         };
-        script = ''
-          virsh_qemu() {
-            virsh -c qemu:///system "$@"
-          }
-
-          network_active() {
-            virsh_qemu net-info default | grep -Eq '^Active:[[:space:]]+yes$'
-          }
-
-          if ! virsh_qemu net-info default >/dev/null 2>&1; then
-            virsh_qemu net-define /var/lib/libvirt/qemu/networks/default.xml
-          fi
-
-          virsh_qemu net-autostart default
-
-          if ! network_active; then
-            virsh_qemu net-start default || true
-          fi
-
-          network_active
-        '';
       };
     })
   ];
