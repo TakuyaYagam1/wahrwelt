@@ -151,8 +151,9 @@ nix eval --no-write-lock-file --impure --raw --expr '
     defaults = import (nixosDir + "/hosts/NixOS/host-vars.nix");
     username = defaults.user.username;
     hostname = defaults.host.hostname;
+    activation = flake.nixosConfigurations.${hostname}.config.home-manager.users.${username}.home.activation;
   in
-  flake.nixosConfigurations.${hostname}.config.home-manager.users.${username}.home.activation.end4SeedAppConfig.data
+  activation.kittySeedConfig.data + "\n" + activation.end4SeedAppConfig.data
 ' > "$end4_app_seed"
 
 printf '{"owner":"user"}\n' > "$test_root/user.json"
@@ -206,7 +207,7 @@ fi
 run_end4_app_seed() {
     local seed_home="$1"
 
-    HOME="$seed_home" DRY_RUN_CMD='' bash "$end4_app_seed"
+    HOME="$seed_home" XDG_CONFIG_HOME="$seed_home/.config" DRY_RUN_CMD='' bash "$end4_app_seed"
 }
 
 fresh_home="$test_root/end4-fresh"
@@ -214,7 +215,7 @@ mkdir -p "$fresh_home"
 run_end4_app_seed "$fresh_home"
 for seeded in \
     "$fresh_home/.config/kdeglobals" \
-    "$fresh_home/.config/kitty" \
+    "$fresh_home/.config/kitty/kitty.conf" \
     "$fresh_home/.config/fuzzel" \
     "$fresh_home/.local/share/konsole/Profile 1.profile"; do
     if [[ ! -e "$seeded" || -L "$seeded" ]]; then
@@ -222,11 +223,15 @@ for seeded in \
     fi
 done
 
+printf '%s\n' 'font_size 14' > "$fresh_home/.config/kitty/kitty.conf"
 printf '%s\n' 'user-kdeglobals' > "$fresh_home/.config/kdeglobals"
 chmod 0444 "$fresh_home/.config/kdeglobals"
 kde_before="$(stat -c '%d:%i:%a:%s' "$fresh_home/.config/kdeglobals")"
 kde_hash_before="$(sha256sum "$fresh_home/.config/kdeglobals")"
 run_end4_app_seed "$fresh_home"
+if [[ "$(cat "$fresh_home/.config/kitty/kitty.conf")" != "font_size 14" ]]; then
+    fail "Kitty seed replaced the user's terminal config"
+fi
 if [[ "$(stat -c '%d:%i:%a:%s' "$fresh_home/.config/kdeglobals")" != "$kde_before" ]] ||
     [[ "$(sha256sum "$fresh_home/.config/kdeglobals")" != "$kde_hash_before" ]]; then
     fail "End4 repeat seed changed an existing read-only regular kdeglobals"
@@ -271,10 +276,6 @@ reject_text "$nixos_dir/home/lib/dotfiles.nix" 'drop_store_symlink' \
     "fresh Home Manager activation retains a broad Nix store symlink deletion path"
 reject_text "$nixos_dir/home/end4/seed/apps.nix" "\$DRY_RUN_CMD chmod" \
     "End4 app seed still changes permissions on existing user files"
-# This is a literal shell fragment in the generated Home Manager activation.
-# shellcheck disable=SC2016
-require_text "$nixos_dir/home/end4/seed/apps.nix" 'seed_directory_if_missing "$kitty_target"' \
-    "End4 app seed does not preserve an existing Kitty directory"
 require_text "$nixos_dir/home/end4/default.nix" '../migrations/v1_to_v2/end4-app-seed.nix' \
     "old End4 Home Manager link recognition is not isolated in v1_to_v2"
 require_text "$nixos_dir/home/migrations/v1_to_v2/link-guard.py" \

@@ -8,7 +8,6 @@ import (
 
 func TestWahrweltDoomBannerIsSharedByFishAndNeovim(t *testing.T) {
 	fish := readBrandingContractFile(t, "../../../NixOS/home/programs/fish.nix")
-	foot := readBrandingContractFile(t, "../../../NixOS/home/programs/foot.nix")
 	dashboard := readBrandingContractFile(t, "../../../dots/nvim/lua/plugins/dashboard.lua")
 
 	bannerLines := []string{
@@ -33,9 +32,6 @@ func TestWahrweltDoomBannerIsSharedByFishAndNeovim(t *testing.T) {
 	}
 	if !strings.Contains(dashboard, "TAAG font: Doom") {
 		t.Fatalf("Neovim dashboard must document the shared FIGlet font\n%s", dashboard)
-	}
-	if !strings.Contains(foot, `shell = "fish";`) {
-		t.Fatalf("Foot must continue to render the shared Fish greeting\n%s", foot)
 	}
 
 	for name, source := range map[string]string{

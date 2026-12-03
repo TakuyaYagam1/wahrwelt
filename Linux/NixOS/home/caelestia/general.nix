@@ -4,7 +4,7 @@ _:
   caelestiaShellSettings.general = {
     logo = "nix-snowflake";
     apps = {
-      terminal = [ "foot" ];
+      terminal = [ "kitty" ];
       audio = [ "pavucontrol" ];
       playback = [ "mpv" ];
       explorer = [ "thunar" ];

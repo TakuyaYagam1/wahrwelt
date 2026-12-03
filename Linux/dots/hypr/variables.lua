@@ -3,7 +3,7 @@ local scheme = require("scheme.default")
 local M = {
 	scheme = scheme,
 
-	terminal = "foot",
+	terminal = "kitty",
 	zen = "zen",
 	cursor = "cursor",
 	vscode = "code",
@@ -16,7 +16,7 @@ local M = {
 	spotify = "spotify",
 	vesktop = "vesktop",
 	telegram = "Telegram",
-	btop = "foot --app-id btop --title btop btop",
+	btop = "kitty --class btop --title btop btop",
 
 	touchpadDisableTyping = true,
 	touchpadScrollFactor = 0.3,

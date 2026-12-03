@@ -255,14 +255,15 @@ class QuickShellPcUpdatePatchTest(unittest.TestCase):
                 execute_update_functions(about_text),
                 {
                     "detached": [
-                        ["foot", "nixos-update"],
+                        ["kitty", "--hold", "fish", "-ic", "nixos-update"],
                         ["notify-send", "Wahrwelt", UPDATER_NOTICE],
                     ],
                     "settingsOpen": False,
                 },
             )
             self.assertIn(
-                'command: ["foot", "nixos-update"]', updates_count.read_text()
+                'command: ["kitty", "--hold", "fish", "-ic", "nixos-update"]',
+                updates_count.read_text(),
             )
 
     def test_shared_updater_protects_about_and_dashboard_call_sites(self) -> None:
@@ -302,7 +303,7 @@ Item {
                 execute_update_functions(service.read_text()),
                 {
                     "detached": [
-                        ["foot", "nixos-update"],
+                        ["kitty", "--hold", "fish", "-ic", "nixos-update"],
                         ["notify-send", "Wahrwelt", UPDATER_NOTICE],
                     ],
                     "settingsOpen": False,
@@ -358,7 +359,7 @@ Item {
             self.assertEqual(
                 execute_update_functions(service.read_text())["detached"],
                 [
-                    ["foot", "nixos-update"],
+                    ["kitty", "--hold", "fish", "-ic", "nixos-update"],
                     ["notify-send", "Wahrwelt", UPDATER_NOTICE],
                 ],
             )
@@ -374,7 +375,10 @@ Item {
 
             QUICKSHELL_PC.patch_updates_count(root)
 
-            self.assertIn('command: ["foot", "nixos-update"]', bar.read_text())
+            self.assertIn(
+                'command: ["kitty", "--hold", "fish", "-ic", "nixos-update"]',
+                bar.read_text(),
+            )
             self.assertNotIn("pacman -Syu", bar.read_text())
 
     def test_unrecognized_shared_updater_is_rejected_without_writing(self) -> None:

@@ -156,11 +156,6 @@
       command -v bat >/dev/null 2>&1 && alias cat='bat'
       command -v rg  >/dev/null 2>&1 && alias grep='rg'
       command -v fd  >/dev/null 2>&1 && alias find='fd'
-
-      # Mark the prompt line for foot's jump-to-prompt feature
-      function mark_prompt_start --on-event fish_prompt
-          echo -en "\e]133;A\e\\"
-      end
     '';
 
     functions = {

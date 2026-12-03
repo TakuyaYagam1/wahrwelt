@@ -118,7 +118,7 @@ hl.config({
 })
 
 hl.unbind("SUPER + SHIFT + RETURN")
-hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("foot"))
+hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("kitty"))
 ```
 
 Unbind an existing combination before replacing it. Adding the same binding

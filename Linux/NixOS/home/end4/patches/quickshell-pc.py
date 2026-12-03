@@ -136,11 +136,14 @@ UPSTREAM_DOTS_UPDATE = """\
 """
 
 
+NIXOS_UPDATE_COMMAND = '["kitty", "--hold", "fish", "-ic", "nixos-update"]'
+
+
 def update_function_sources(updater_notice: str) -> tuple[str, str]:
-    system_update = """    function runSystemUpdate() {
-        Quickshell.execDetached(["foot", "nixos-update"])
+    system_update = f"""    function runSystemUpdate() {{
+        Quickshell.execDetached({NIXOS_UPDATE_COMMAND})
         Qt.callLater(() => GlobalStates.settingsOpen = false)
-    }
+    }}
 
 """
     dots_update = f"""    function runUpdateDots() {{
@@ -284,7 +287,7 @@ def patch_updates_count(root: Path) -> None:
         '"yay -Syu --combinedupgrade=false"',
         '"if type -q yay; yay -Syu --combinedupgrade=false; else if type -q paru; paru -Syu; else; sudo pacman -Syu; end"',
     )
-    new = '        command: ["foot", "nixos-update"]'
+    new = f"        command: {NIXOS_UPDATE_COMMAND}"
     matches = [source for source in (old, old_with_fallbacks) if source in text]
     if len(matches) != 1:
         raise SystemExit("UpdatesCount Arch update command not found")

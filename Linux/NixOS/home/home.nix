@@ -32,7 +32,6 @@ let
     ''
   ) wallpaperNames;
   generatedConfigFiles = [
-    "foot/foot.ini"
     "gtk-3.0/gtk.css"
     "gtk-4.0/gtk.css"
     "cava/config"
@@ -51,7 +50,7 @@ let
     ./programs/fish.nix
     ./programs/neovim.nix
     ./programs/shell-tools.nix
-    ./programs/foot.nix
+    ./programs/kitty.nix
     ./programs/btop.nix
     ./programs/starship.nix
     ./programs/cava.nix

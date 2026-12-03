@@ -793,8 +793,8 @@ func TestShellSeedFiltersDoNotUseJQTrueFallback(t *testing.T) {
 	}
 }
 
-func TestWindowOpacityIsNotMultipliedByFoot(t *testing.T) {
-	footData, err := os.ReadFile("../../../NixOS/home/programs/foot.nix")
+func TestKittyWindowUsesHyprlandOpacityWithoutBlur(t *testing.T) {
+	kittyData, err := os.ReadFile("../../../NixOS/home/programs/kitty.conf")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -803,17 +803,22 @@ func TestWindowOpacityIsNotMultipliedByFoot(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	foot := string(footData)
+	kitty := string(kittyData)
 	rules := string(rulesData)
-	if !strings.Contains(foot, `alpha = lib.mkForce 1.0;`) {
-		t.Fatalf("Foot must leave window opacity to Hyprland instead of multiplying it\n%s", foot)
+	if !strings.Contains(kitty, "background_opacity 1.0") {
+		t.Fatalf("Kitty must leave window opacity to Hyprland instead of multiplying it\n%s", kitty)
 	}
-	if !strings.Contains(rules, `opacity = tostring(v.windowOpacity) .. " override"`) {
+	if !strings.Contains(rules, `match = { fullscreen = false }, opacity = opacity`) {
 		t.Fatalf("Hyprland global window opacity rule is missing\n%s", rules)
 	}
-	opaqueFootRule := regexp.MustCompile(`class = "[^"]*\bfoot\b[^"]*".*opaque = true`)
-	if opaqueFootRule.MatchString(rules) {
-		t.Fatalf("Foot must use the same blur and opacity path as other windows\n%s", rules)
+	opaqueKittyRule := regexp.MustCompile(`class = "[^"]*\bkitty\b[^"]*".*opaque = true`)
+	if opaqueKittyRule.MatchString(rules) {
+		t.Fatalf("Kitty must retain Hyprland window opacity\n%s", rules)
+	}
+	if !strings.Contains(rules, `match = { class = "kitty|btop" }`) ||
+		!strings.Contains(rules, `opacity = opacity .. " " .. opacity .. " " .. opacity`) ||
+		!strings.Contains(rules, `no_blur = true`) {
+		t.Fatalf("Kitty and its btop window must retain opacity without blur even when maximized\n%s", rules)
 	}
 }
 

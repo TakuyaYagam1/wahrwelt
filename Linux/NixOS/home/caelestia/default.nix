@@ -63,6 +63,7 @@ in
                 if .bar.excludedScreens? then .bar.excludedScreens |= map(select(. != "")) else . end |
                 .general //= {} |
                 .general.logo = "${config.caelestiaShellSettings.general.logo}" |
+                if .general.apps.terminal == ["foot"] then .general.apps.terminal = $terminal else . end |
                 .appearance //= {} |
                 .appearance.transparency //= {} |
                 ${dotfilesLib.mkBoolDefault ".appearance.transparency.enabled" true} |
@@ -74,7 +75,7 @@ in
                 ${dotfilesLib.mkOpacityDefault trans ".background.desktopClock.shadow.opacity"} |
                 .background.desktopClock.background //= {} |
                 ${dotfilesLib.mkOpacityDefault trans ".background.desktopClock.background.opacity"}
-            '
+            ' --argjson terminal ${lib.escapeShellArg (builtins.toJSON config.caelestiaShellSettings.general.apps.terminal)}
           '';
         };
 

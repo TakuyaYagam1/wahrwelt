@@ -85,7 +85,7 @@ previous shell.
 
 | Keys | Action |
 | --- | --- |
-| `Super+Return` | Terminal |
+| `Super+Return` | Terminal (Kitty) |
 | `Super+Shift+F` | Zen Browser |
 | `Super+Shift+C` | Cursor IDE |
 | `Super+Shift+V` | VS Code |

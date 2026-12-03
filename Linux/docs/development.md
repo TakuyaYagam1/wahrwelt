@@ -113,7 +113,7 @@ Linux/NixOS/
 │   ├── caelestia/                 # caelestia-shell profile
 │   ├── noctalia/                  # noctalia profile
 │   ├── end4/                      # shared End4 Official/pC profile
-│   ├── programs/                  # btop, cava, fastfetch, fish, foot, git,
+│   ├── programs/                  # btop, cava, fastfetch, fish, git, kitty,
 │   │                              # packages (preset-gated home pkgs),
 │   │                              # starship, thunar, vesktop, uwsm, …
 │   └── shells/

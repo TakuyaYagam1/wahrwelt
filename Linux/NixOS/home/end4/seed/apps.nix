@@ -19,7 +19,6 @@ in
       ''
         config_dir="$HOME/.config"
         data_dir="$HOME/.local/share"
-        kitty_target="$HOME/.config/kitty"
         fuzzel_target="$HOME/.config/fuzzel"
         applications_dir="$HOME/.local/share/applications"
         kdeglobals_target="$HOME/.config/kdeglobals"
@@ -37,9 +36,7 @@ in
         seed_if_missing "$konsole_target/Profile 1.profile" \
           "${dotfilesSource}/dots/.local/share/konsole/Profile 1.profile" || exit $?
 
-        # Seed whole app directories only when absent. Existing directories are
-        # user-owned and are left byte-for-byte untouched.
-        seed_directory_if_missing "$kitty_target" "${dotfilesSource}/dots/.config/kitty" || exit $?
+        # Leave an existing user-owned Fuzzel directory untouched.
         seed_directory_if_missing "$fuzzel_target" "${dotfilesSource}/dots/.config/fuzzel" || exit $?
 
         # section: rfdump - copy system desktop entry with absolute icon path

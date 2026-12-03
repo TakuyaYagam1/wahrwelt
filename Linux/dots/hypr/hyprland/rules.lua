@@ -1,6 +1,12 @@
 local v = require("variables")
 
-hl.window_rule({ match = { fullscreen = false }, opacity = tostring(v.windowOpacity) .. " override" })
+local opacity = tostring(v.windowOpacity) .. " override"
+hl.window_rule({ match = { fullscreen = false }, opacity = opacity })
+hl.window_rule({
+	match = { class = "kitty|btop" },
+	opacity = opacity .. " " .. opacity .. " " .. opacity,
+	no_blur = true,
+})
 
 hl.window_rule({ match = { class = "equibop|org\\.quickshell|imv|swappy" }, opaque = true })
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
@@ -23,7 +29,7 @@ for _, class in ipairs({
 end
 
 for _, rule in ipairs({
-	{ match = { class = "foot", title = "nmtui" }, size = "60% 70%" },
+	{ match = { class = "kitty", title = "nmtui" }, size = "60% 70%" },
 	{ match = { class = "org\\.gnome\\.Settings" }, size = "70% 80%" },
 	{ match = { class = "org\\.pulseaudio\\.pavucontrol|yad-icon-browser" }, size = "60% 70%" },
 	{ match = { class = "nwg-look" }, size = "50% 60%" },
