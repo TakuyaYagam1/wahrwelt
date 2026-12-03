@@ -45,16 +45,17 @@ jobs:
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
 
-          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
-            --output "$tmp_dir/key.asc" \
+          curl_options=(--proto '=https' --tlsv1.2 --silent --show-error --location)
+          release_root="$APT_ROOT/dists/stable"
+          curl "${curl_options[@]}" --fail --output "$tmp_dir/key.asc" \
             https://downloads.claude.ai/claude-desktop/key.asc
-          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
-            --output "$tmp_dir/InRelease" \
-            https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/InRelease
 
           fingerprint="$(
             gpg --batch --show-keys --with-colons "$tmp_dir/key.asc" \
-              | awk -F: '$1 == "fpr" { print $10; exit }'
+              | awk -F: '
+                  $1 == "pub" { primary = 1; next }
+                  $1 == "fpr" && primary { print $10; primary = 0 }
+                '
           )"
           if [ "$fingerprint" != "$EXPECTED_FINGERPRINT" ]; then
             echo "::error::Unexpected Anthropic signing key fingerprint: $fingerprint"
@@ -63,22 +64,39 @@ jobs:
 
           gpg --batch --yes --dearmor \
             --output "$tmp_dir/key.gpg" "$tmp_dir/key.asc"
-          gpgv --keyring "$tmp_dir/key.gpg" "$tmp_dir/InRelease"
+
+          inrelease_status="$(curl "${curl_options[@]}" \
+            --output "$tmp_dir/InRelease" --write-out '%{http_code}' \
+            "$release_root/InRelease")"
+          case "$inrelease_status" in
+            200)
+              gpgv --keyring "$tmp_dir/key.gpg" --output "$tmp_dir/Release" \
+                "$tmp_dir/InRelease"
+              ;;
+            404)
+              curl "${curl_options[@]}" --fail --output "$tmp_dir/Release" "$release_root/Release"
+              curl "${curl_options[@]}" --fail --output "$tmp_dir/Release.gpg" "$release_root/Release.gpg"
+              gpgv --keyring "$tmp_dir/key.gpg" "$tmp_dir/Release.gpg" "$tmp_dir/Release"
+              ;;
+            *)
+              echo "::error::HTTP $inrelease_status fetching $release_root/InRelease"
+              exit 1
+              ;;
+          esac
 
           packages_path="main/binary-amd64/Packages"
-          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
-            --output "$tmp_dir/Packages" \
-            "$APT_ROOT/dists/stable/$packages_path"
+          curl "${curl_options[@]}" --fail --output "$tmp_dir/Packages" \
+            "$release_root/$packages_path"
 
           packages_sha="$(
             awk -v path="$packages_path" '
               $1 == "SHA256:" { in_sha256 = 1; next }
               /^[A-Z][A-Za-z0-9-]*:/ { in_sha256 = 0 }
               in_sha256 && $3 == path { print $1; exit }
-            ' "$tmp_dir/InRelease"
+            ' "$tmp_dir/Release"
           )"
           if ! [[ "$packages_sha" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "::error::Signed InRelease does not contain a valid SHA256 for $packages_path"
+            echo "::error::Signed Release metadata does not contain a valid SHA256 for $packages_path"
             exit 1
           fi
           printf '%s  %s\n' "$packages_sha" "$tmp_dir/Packages" | sha256sum --check -
