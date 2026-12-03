@@ -112,10 +112,6 @@ in
       body = ''
         seed_json_object "$HOME/.cache/noctalia/wallpapers.json" "${wallpapersJson}" "${config.home.homeDirectory}"
         seed_json_object "$HOME/.config/noctalia/settings.json" "${settingsJson}" "${config.home.homeDirectory}" '
-            if (.templates.activeTemplates | type) == "array"
-            then .templates.activeTemplates |= map(select(.id != "foot"))
-            else .
-            end |
             .bar //= {} |
             ${dotfilesLib.mkOpacityDefault trans ".bar.backgroundOpacity"} |
             ${dotfilesLib.mkOpacityDefault trans ".bar.capsuleOpacity"} |
@@ -129,7 +125,13 @@ in
             ${dotfilesLib.mkOpacityDefault trans ".osd.backgroundOpacity"} |
             .ui //= {} |
             ${dotfilesLib.mkOpacityDefault trans ".ui.panelBackgroundOpacity"}
-        '
+        ' || exit $?
+        migrate_json_object "$HOME/.config/noctalia/settings.json" '
+            if (.templates.activeTemplates | type) == "array"
+            then .templates.activeTemplates |= map(select((objects.id // null) != "foot"))
+            else .
+            end
+        ' || exit $?
 
         seed_json_object "$HOME/.config/noctalia/colors.json" "${colorsJson}"
         seed_json_object "$HOME/.config/noctalia/plugins.json" "${pluginsJson}"

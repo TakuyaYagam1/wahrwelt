@@ -10,6 +10,8 @@ chmod 0700 "$codex_tmp"
 test_root="$(mktemp -d "$codex_tmp/nix-hardening.XXXXXX")"
 trap 'rm -rf "$test_root"' EXIT
 
+bash "$repo_root/Linux/installer/scripts/nix-terminal-migration-test.sh"
+
 status=0
 
 fail() {

@@ -824,7 +824,55 @@ def apply(args, changes, observations, next_baseline, old_state):
         discard_backups(undos)
 
 
+def migrate_json(argv):
+    parser = argparse.ArgumentParser(description="Apply an explicit JSON migration.")
+    for name in ("home", "target", "jq", "filter"):
+        parser.add_argument(name)
+    parser.add_argument("jq_args", nargs=argparse.REMAINDER)
+    args = parser.parse_args(argv)
+    try:
+        require(
+            os.getuid() != 0 and os.geteuid() == os.getuid(),
+            "run JSON migrations as the owning user, never root",
+        )
+        canonical(args.home)
+        canonical(args.target)
+        require(within(args.target, args.home), "migration target must be inside HOME")
+        with SafePath(args.target, args.home) as context:
+            snapshot = context.read(MAX_STATE)
+            if snapshot is None:
+                return 0
+            before = parse_json(snapshot.value)
+            require(isinstance(before, dict), "expected a JSON object")
+            value = subprocess.run(
+                [args.jq, *args.jq_args, args.filter],
+                input=snapshot.value,
+                stdout=subprocess.PIPE,
+                check=True,
+            ).stdout
+            require(len(value) <= MAX_STATE, "migrated JSON exceeds size limit")
+            after = parse_json(value)
+            require(isinstance(after, dict), "migration must return a JSON object")
+            if before == after:
+                return 0
+            undos = []
+            try:
+                publish(context, snapshot, value, undos)
+            except BaseException:
+                for failure in rollback(undos):
+                    print(f"manual recovery required: {failure}", file=sys.stderr)
+                raise
+            discard_backups(undos)
+        return 0
+    except (Refusal, OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"JSON migration refused for {args.target}: {error}", file=sys.stderr)
+        return 1
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["migrate-json"]:
+        return migrate_json(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("check", "apply"))
     for name in ("home", "root", "state", "manifest"):

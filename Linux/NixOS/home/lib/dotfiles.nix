@@ -127,5 +127,14 @@ in
         seed-json-object "$HOME" "$target" "$source" "$home_replacement" \
         "${pkgs.jq}/bin/jq" "$filter" "$@"
     }
+
+    migrate_json_object() {
+      local target="$1"
+      local filter="$2"
+      shift 2
+
+      $DRY_RUN_CMD "${pkgs.python3}/bin/python3" "${./reconcile.py}" \
+        migrate-json "$HOME" "$target" "${pkgs.jq}/bin/jq" "$filter" "$@"
+    }
   '';
 }
