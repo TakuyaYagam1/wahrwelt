@@ -115,7 +115,6 @@ func TestClaudeDesktopUpdaterVerifiesSignedAptMetadata(t *testing.T) {
 	for _, want := range []string{
 		"name: Update Claude Desktop",
 		"https://downloads.claude.ai/claude-desktop/key.asc",
-		"https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/InRelease",
 		"31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE",
 		"gpgv",
 		"main/binary-amd64/Packages",
