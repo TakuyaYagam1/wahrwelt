@@ -35,7 +35,7 @@
     pkgs-stable.pgbadger
     warp-terminal
     termius
-    jetbrains.datagrip
+    datagrip
     code-cursor
     zed-editor-fhs
     qtcreator
