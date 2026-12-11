@@ -491,7 +491,7 @@
 +    }
 +    void terminate() override {
 +      if (m_pid.has_value()) {
-+        process::terminateTracked(*m_pid);
++        ::kill(*m_pid, SIGTERM);
 +        m_pid.reset();
 +      }
 +    }
@@ -1154,10 +1154,7 @@
  #include <format>
  #include <memory>
  #include <string_view>
-@@ -580,6 +582,8 @@
- }
-
- LockSurface::~LockSurface() {
+@@ -583,3 +585,5 @@
 +  stopVideoPlayback();
 +  releaseVideoTexture();
    invalidateSleepFrame();
@@ -1352,22 +1349,17 @@
    invalidateSleepFrame();
    const bool exitWasActive =
        m_transitionPhase == TransitionPhase::Exiting || m_transitionPhase == TransitionPhase::ExitEndpoint;
-@@ -2127,12 +2236,15 @@
- }
-
+@@ -2129,3 +2238,5 @@
  void LockSurface::prepareForGraphicsReset() noexcept {
 +  m_videoFrameTimer.stop();
 +  m_videoPlayer.stop();
    m_blurCache.abandon();
    m_wallpaperBlurCache.abandon();
-   m_blurredWallpaperTexture = {};
-   m_captureSourceTexture = {};
-   m_blurredDesktopTexture = {};
+@@ -2135,3 +2246,4 @@
    m_transitionCaptureTexture = {};
 +  m_videoTexture = {};
    m_captureDirty = true;
    m_wallpaperDirty = true;
- }
 --- a/src/shell/lockscreen/lock_surface.h
 +++ b/src/shell/lockscreen/lock_surface.h
 @@ -4,2 +4,3 @@
