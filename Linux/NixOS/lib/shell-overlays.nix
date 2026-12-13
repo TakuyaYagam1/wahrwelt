@@ -6,14 +6,9 @@ let
       prev,
       system ? prev.stdenv.hostPlatform.system,
     }:
-    let
-      caelestiaPackages = import ../home/caelestia/patches/package.nix {
-        inherit inputs prev system;
-      };
-    in
     {
-      caelestia-cli = caelestiaPackages.cli;
-      caelestia-shell = caelestiaPackages.shell;
+      caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
+      caelestia-shell = inputs.caelestia-shell.packages.${system}.with-cli;
       noctalia = inputs.noctalia.packages.${system}.default;
       quickshell = inputs.quickshell.packages.${system}.default;
     };

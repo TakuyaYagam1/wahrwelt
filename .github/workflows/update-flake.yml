@@ -128,7 +128,7 @@ jobs:
       - name: Realize managed QuickShell transition artifact
         run: make -C Linux nix-shell-transition-build
 
-      - name: Build patched Caelestia shell
+      - name: Build Caelestia shell
         working-directory: Linux/NixOS
         run: nix build --no-link --print-build-logs '.#nixosConfigurations.NixOS.config.home-manager.users.user.programs.caelestia.package'
 

@@ -27,11 +27,6 @@ let
     else
       flakePkgs.sing-box;
 
-  caelestiaPackages = import ../home/caelestia/patches/package.nix {
-    inherit inputs system;
-    prev = flakePkgs;
-  };
-
   wahrweltRuntimeSource = flakePkgs.runCommand "wahrwelt-runtime-source" { } ''
     mkdir -p "$out"
     cp -a ${nixosSource} "$out/NixOS"
@@ -102,8 +97,8 @@ let
     quickshell = inputs.quickshell.packages.${system}.default;
   }
   // flakePkgs.lib.optionalAttrs (inputs ? caelestia-shell) {
-    caelestia-cli = caelestiaPackages.cli;
-    caelestia-shell = caelestiaPackages.shell;
+    caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
+    caelestia-shell = inputs.caelestia-shell.packages.${system}.with-cli;
   }
   // flakePkgs.lib.optionalAttrs (inputs ? noctalia) {
     noctalia =

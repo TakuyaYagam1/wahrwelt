@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - .github/workflows/cache-builds.yml
-      - Linux/NixOS/home/caelestia/patches/**
       - Linux/NixOS/home/noctalia/patches/**
       - Linux/NixOS/lib/flake-packages.nix
       - Linux/NixOS/lib/preset-flake.nix
