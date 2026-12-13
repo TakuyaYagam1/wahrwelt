@@ -515,11 +515,11 @@ wahrwelt_shell_transition_anchor_covered_deadlines() {
   [[ "$wahrwelt_shell_transition_bridge_duration_us" =~ ^[0-9]+$ ]] || return 1
   now_us="$(wahrwelt_shell_transition_now_us)" || return 1
   [[ "$now_us" =~ ^[0-9]+$ ]] || return 1
-  wahrwelt_shell_transition_incoming_deadline_us=$((\
+  wahrwelt_shell_transition_incoming_deadline_us=$((
     now_us + wahrwelt_shell_transition_bridge_duration_us))
-  wahrwelt_shell_transition_visible_deadline_us=$((\
+  wahrwelt_shell_transition_visible_deadline_us=$((
     wahrwelt_shell_transition_incoming_deadline_us + 3000000))
-  wahrwelt_shell_transition_cleanup_deadline_us=$((\
+  wahrwelt_shell_transition_cleanup_deadline_us=$((
     wahrwelt_shell_transition_visible_deadline_us + 750000))
 }
 
