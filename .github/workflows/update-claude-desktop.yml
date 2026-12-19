@@ -70,19 +70,40 @@ jobs:
             "$release_root/InRelease")"
           case "$inrelease_status" in
             200)
-              gpgv --keyring "$tmp_dir/key.gpg" --output "$tmp_dir/Release" \
-                "$tmp_dir/InRelease"
+              if gpgv --keyring "$tmp_dir/key.gpg" --output "$tmp_dir/InRelease.payload" \
+                "$tmp_dir/InRelease"; then
+                mv "$tmp_dir/InRelease.payload" "$tmp_dir/Release"
+              else
+                echo "::warning::Invalid InRelease signature; checking independently signed Release.gpg"
+              fi
               ;;
             404)
-              curl "${curl_options[@]}" --fail --output "$tmp_dir/Release" "$release_root/Release"
-              curl "${curl_options[@]}" --fail --output "$tmp_dir/Release.gpg" "$release_root/Release.gpg"
-              gpgv --keyring "$tmp_dir/key.gpg" "$tmp_dir/Release.gpg" "$tmp_dir/Release"
               ;;
             *)
               echo "::error::HTTP $inrelease_status fetching $release_root/InRelease"
               exit 1
               ;;
           esac
+
+          if [ ! -f "$tmp_dir/Release" ]; then
+            curl "${curl_options[@]}" --fail --output "$tmp_dir/Release" "$release_root/Release"
+            curl "${curl_options[@]}" --fail --output "$tmp_dir/Release.gpg" "$release_root/Release.gpg"
+            gpgv --keyring "$tmp_dir/key.gpg" "$tmp_dir/Release.gpg" "$tmp_dir/Release"
+
+            if [ "$inrelease_status" = 200 ]; then
+              if [ ! -f "$tmp_dir/InRelease.payload" ]; then
+                echo "::error::Could not compare invalid InRelease with signed Release"
+                exit 1
+              fi
+              if ! cmp -s "$tmp_dir/InRelease.payload" "$tmp_dir/Release"; then
+                printf '\n' >> "$tmp_dir/InRelease.payload"
+                if ! cmp -s "$tmp_dir/InRelease.payload" "$tmp_dir/Release"; then
+                  echo "::error::InRelease conflicts with independently signed Release"
+                  exit 1
+                fi
+              fi
+            fi
+          fi
 
           packages_path="main/binary-amd64/Packages"
           curl "${curl_options[@]}" --fail --output "$tmp_dir/Packages" \
@@ -228,7 +249,7 @@ jobs:
             ## Verification
 
             - Verified Anthropic's pinned signing-key fingerprint.
-            - Verified the APT `InRelease` signature.
+            - Verified APT metadata with the pinned key (`InRelease` or `Release.gpg`).
             - Verified the `Packages` file against its signed SHA256.
             - Built the updated Wahrwelt package with the signed package SHA256.
 
