@@ -10,7 +10,6 @@ let
 
   browser = [ "zen-beta.desktop" ];
   editor = [ "code.desktop" ];
-  fileManager = [ "thunar.desktop" ];
   imageViewer = [ "org.gnome.Loupe.desktop" ];
   videoPlayer = [ "mpv.desktop" ];
   pdfViewer = [ "org.pwmt.zathura.desktop" ];
@@ -161,9 +160,6 @@ let
     "application/pdf" = pdfViewer;
     "application/postscript" = pdfViewer;
     "image/vnd.djvu" = pdfViewer;
-
-    "inode/directory" = fileManager;
-
     "application/x-extension-htm" = browser;
     "application/x-extension-html" = browser;
     "application/xhtml+xml" = browser;

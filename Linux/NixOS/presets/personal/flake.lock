@@ -442,6 +442,27 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797938808,
+        "narHash": "sha256-gYDbi+9Ljy+xsvdeybLBd1XZ0yYAG3+ZpbOVKqJK5lQ=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "36ce1a3913c47397f4da41cc68fe0b720d3ade15",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "ref": "v1.3.0",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -616,16 +637,16 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1797783218,
-        "narHash": "sha256-H5FnbjfEJTvkQucHt5CnEaFY4FJnNf8LvGdkVTjKRNI=",
+        "lastModified": 1797808816,
+        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9412c2842aee838d1bcee360844529da829c1c21",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -790,6 +811,7 @@
         "end4-pc": "end4-pc",
         "happ-nix": "happ-nix",
         "home-manager": "home-manager",
+        "luciole": "luciole",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nix-index-database": "nix-index-database",
         "nix-snapd": "nix-snapd",

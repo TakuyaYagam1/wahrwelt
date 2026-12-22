@@ -53,7 +53,7 @@ caelestia="$HOME/.config/caelestia/shell.json"
 noctalia="$HOME/.config/noctalia/settings.json"
 
 "$activation"
-jq -e '.general.apps.terminal == ["kitty"]' "$caelestia" >/dev/null
+jq -e '.general.apps.terminal == ["kitty"] and .general.apps.explorer == ["luciole"]' "$caelestia" >/dev/null
 jq -e 'all(.templates.activeTemplates[]; .id != "foot")' "$noctalia" >/dev/null
 
 jq '.custom = {"keep": true} | .appearance.transparency.enabled = false | .general.apps.terminal = ["foot"]' "$caelestia" > "$work/legacy"

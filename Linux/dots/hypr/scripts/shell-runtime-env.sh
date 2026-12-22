@@ -141,12 +141,4 @@ propagate_runtime_environment() {
       hyprctl setenv "$v" "$val" >/dev/null 2>&1 || true
     done
   fi
-
-  local daemon
-  for daemon in Thunar thunar tumblerd; do
-    pkill -u "$USER" -x "$daemon" >/dev/null 2>&1 || true
-  done
-  if command -v systemctl >/dev/null 2>&1; then
-    systemctl --user try-restart tumblerd.service >/dev/null 2>&1 || true
-  fi
 }

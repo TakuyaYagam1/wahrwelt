@@ -311,7 +311,7 @@ func legacyFlakeBaseline(current *flakeDocument, state config.State, mode LockMo
 		"description":               {"Host-local MySetup NixOS wrapper", "Host-local Wahrwelt NixOS wrapper"},
 		"inputs.wahrwelt.url":       legacyWahrweltURLs(),
 		"inputs.zen-browser.url":    {"github:youwen5/zen-browser-flake"},
-		"inputs.nixpkgs-stable.url": {"github:NixOS/nixpkgs/nixos-25.11", "github:NixOS/nixpkgs/nixos-25.05"},
+		"inputs.nixpkgs-stable.url": {"github:NixOS/nixpkgs/nixos-26.05", "github:NixOS/nixpkgs/nixos-25.11", "github:NixOS/nixpkgs/nixos-25.05"},
 	}
 	for path, values := range known {
 		if value, err := strconv.Unquote(actual[path]); err == nil && slices.Contains(values, value) {

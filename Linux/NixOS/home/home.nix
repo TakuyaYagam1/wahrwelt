@@ -59,7 +59,6 @@ let
     ./programs/nightshift.nix
     ./programs/nix-index.nix
     ./programs/nixos-helper.nix
-    ./programs/thunar.nix
     ./programs/uwsm.nix
     ./programs/virtualbox.nix
     ./programs/yazi.nix
@@ -67,6 +66,7 @@ let
     ./programs/packages.nix
   ];
   desktopImports = [
+    ./programs/luciole.nix
     inputs.zen-browser.homeModules.beta
     ./programs/zen-browser.nix
   ];

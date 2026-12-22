@@ -57,13 +57,11 @@ in
     "chrome-flags.conf" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/chrome-flags.conf";
     "code-flags.conf" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/code-flags.conf";
     "darklyrc" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/darklyrc";
-    "dolphinrc" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/dolphinrc";
     "kde-material-you-colors" =
       dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/kde-material-you-colors";
     "matugen" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/matugen";
     "mpv" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/mpv";
     "wlogout" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/wlogout";
-    "xdg-desktop-portal" = dotfilesLib.forcedSource "${dotfilesSource}/dots/.config/xdg-desktop-portal";
   };
 
   xdg.dataFile = {

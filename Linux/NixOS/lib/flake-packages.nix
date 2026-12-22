@@ -100,6 +100,9 @@ let
     caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
     caelestia-shell = inputs.caelestia-shell.packages.${system}.with-cli;
   }
+  // flakePkgs.lib.optionalAttrs (inputs ? luciole) {
+    luciole = inputs.luciole.packages.${system}.default;
+  }
   // flakePkgs.lib.optionalAttrs (inputs ? noctalia) {
     noctalia =
       (import ../home/noctalia/patches/package.nix {

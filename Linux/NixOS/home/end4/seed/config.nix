@@ -1,6 +1,7 @@
 {
   config,
   end4Lib,
+  lib,
   pkgs,
   ...
 }:
@@ -46,7 +47,14 @@ in
             vendor = 0.3;
             target = trans.shell;
           }}
-      '
+      ' || exit $?
+      migrate_json_object "$HOME/.config/illogical-impulse/config.json" '
+          if .dock.pinnedApps == ["org.kde.dolphin", "kitty"]
+          then .dock.pinnedApps = $dock else . end |
+          if .launcher.pinnedApps == ["org.kde.dolphin", "kitty", "cmake-gui"]
+          then .launcher.pinnedApps = $launcher else . end
+      ' --argjson dock ${lib.escapeShellArg (builtins.toJSON end4BaseConfig.dock.pinnedApps)} \
+        --argjson launcher ${lib.escapeShellArg (builtins.toJSON end4BaseConfig.launcher.pinnedApps)}
     '';
   };
 }

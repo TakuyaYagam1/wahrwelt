@@ -212,41 +212,6 @@ func TestSetupV2rayNSeedsSingBoxWhenTargetRootExists(t *testing.T) {
 	}
 }
 
-func TestRefreshThumbnailDaemonsRestartsHelpers(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	runner := run.Runner{DryRun: true, Stdout: &stdout, Stderr: &stderr}
-
-	refreshThumbnailDaemons(context.Background(), runner, "alice", "/home/alice")
-
-	text := stdout.String()
-	for _, want := range []string{
-		"pkill -u alice -x gvfsd",
-		"pkill -u alice -x gvfsd-fuse",
-		"pkill -u alice -x Thunar",
-		"pkill -u alice -x thunar",
-		"pkill -u alice -f gvfs-udisks2-volume-monitor",
-		"pkill -u alice -f tumbler-1/tumblerd",
-	} {
-		if !strings.Contains(text, want) {
-			t.Fatalf("refreshThumbnailDaemons missing %q in command log:\n%s", want, text)
-		}
-	}
-	if strings.Contains(text, ".cache/thumbnails") {
-		t.Fatalf("thumbnail cache must not be wiped; got:\n%s", text)
-	}
-}
-
-func TestRefreshThumbnailDaemonsSkipsWithoutUsername(t *testing.T) {
-	var stdout bytes.Buffer
-	runner := run.Runner{DryRun: true, Stdout: &stdout}
-
-	refreshThumbnailDaemons(context.Background(), runner, "", "/home/alice")
-
-	if stdout.Len() != 0 {
-		t.Fatalf("no commands expected without username, got %q", stdout.String())
-	}
-}
-
 func TestApplyFinalizesCanonicalHyprRuntimeWhenHyprSyncIsDisabled(t *testing.T) {
 	home, hyprDir, runtimePath := prepareLegacyHyprUserRuntime(t)
 	state := config.Default()

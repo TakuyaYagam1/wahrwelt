@@ -32,6 +32,9 @@ let
         find $out -name '*.py' -print0 | xargs -0 sed -i 's|^#!.*ILLOGICAL_IMPULSE_VIRTUAL_ENV.*|#!/usr/bin/env python3|'
         sed -i 's|/dev/pts/\*|/dev/pts/* 2>/dev/null|' $out/ii/scripts/colors/applycolor.sh
 
+        substituteInPlace "$out/ii/modules/common/Config.qml" \
+          --replace-fail '"org.kde.dolphin"' '"dev.noctalia.luciole"'
+
         substituteInPlace $out/ii/modules/settings/About.qml \
           --replace-fail 'Quickshell.iconPath("illogical-impulse")' 'Quickshell.iconPath("nix-snowflake")'
 

@@ -7,7 +7,7 @@ _:
       terminal = [ "kitty" ];
       audio = [ "pavucontrol" ];
       playback = [ "mpv" ];
-      explorer = [ "thunar" ];
+      explorer = [ "luciole" ];
     };
     battery = {
       warnLevels = [

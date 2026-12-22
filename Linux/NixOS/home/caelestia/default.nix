@@ -76,8 +76,9 @@ in
                 ${dotfilesLib.mkOpacityDefault trans ".background.desktopClock.background.opacity"}
             ' || exit $?
             migrate_json_object "$HOME/.config/caelestia/shell.json" '
-                if .general.apps.terminal == ["foot"] then .general.apps.terminal = $terminal else . end
-            ' --argjson terminal ${lib.escapeShellArg (builtins.toJSON config.caelestiaShellSettings.general.apps.terminal)}
+                .general.apps.explorer = $apps.explorer |
+                if .general.apps.terminal == ["foot"] then .general.apps.terminal = $apps.terminal else . end
+            ' --argjson apps ${lib.escapeShellArg (builtins.toJSON config.caelestiaShellSettings.general.apps)}
           '';
         };
 

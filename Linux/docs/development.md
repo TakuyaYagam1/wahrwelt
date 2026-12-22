@@ -115,7 +115,7 @@ Linux/NixOS/
 │   ├── end4/                      # shared End4 Official/pC profile
 │   ├── programs/                  # btop, cava, fastfetch, fish, git, kitty,
 │   │                              # packages (preset-gated home pkgs),
-│   │                              # starship, thunar, vesktop, uwsm, …
+│   │                              # luciole, starship, vesktop, uwsm, …
 │   └── shells/
 │       └── quickshell/
 │           ├── wahrwelt-shell-selector/    # Super+Shift+W picker
@@ -123,7 +123,7 @@ Linux/NixOS/
 ├── pkgs/                          # pure derivations
 │                                  # (omnirouter, sddm-meowrch-theme)
 ├── programs/                      # system-wide program modules
-│                                  # (dev-tools, fish, hyprland, thunar, …)
+│                                  # (dev-tools, fish, hyprland, xdg-portal, …)
 ├── services/                      # databases, observability, sddm,
 │                                  # virtualization, omnirouter, portainer, …
 ├── system/                        # fonts, hardware, kernel, locale,
@@ -166,13 +166,13 @@ Linux/Makefile                     # aggregate make targets for the Linux tree
 
 ## Layer model: NixOS vs Home Manager
 
-Many programs (Thunar, fish, Hyprland, …) intentionally appear in **two**
+Many programs (Luciole, fish, Hyprland, …) intentionally appear in **two**
 files. They are not duplicates - they configure two different layers:
 
 | Layer | Scope | Owns | Example |
 | --- | --- | --- | --- |
-| NixOS module (`programs/<x>.nix`, `services/<x>.nix`, `system/<x>.nix`) | system-wide, applied by root via `nixos-rebuild` | system packages, `/etc` configuration, polkit/dbus/systemd, kernel/udev | `programs/thunar.nix`: `programs.thunar.enable`, `environment.systemPackages = [ tumbler ffmpegthumbnailer ]` |
-| Home-Manager module (`home/programs/<x>.nix`) | per-user, activated as part of the NixOS rebuild | `~/.config` dotfiles, xfconf/gsettings, GTK theme, user-only `home.activation` hooks | `home/programs/thunar.nix`: `xfconf.settings.thunar.*`, `xdg.configFile."Thunar/uca.xml"`, restart of user thumbnail daemons |
+| NixOS module (`programs/<x>.nix`, `services/<x>.nix`, `system/<x>.nix`) | system-wide, applied by root via `nixos-rebuild` | system packages, `/etc` configuration, polkit/dbus/systemd, kernel/udev | `programs/xdg-portal.nix` installs Luciole through `xdg.portal.extraPortals` and selects its file chooser. |
+| Home-Manager module (`home/programs/<x>.nix`) | per-user, activated as part of the NixOS rebuild | `~/.config` dotfiles, gsettings, GTK theme, user-only `home.activation` hooks | `home/programs/luciole.nix` sets folder and archive associations, Kitty, thumbnails and shell colors. |
 
 NixOS and Home Manager use separate module scopes. This repository wires
 Home Manager into NixOS, so the same system rebuild activates both. Place an

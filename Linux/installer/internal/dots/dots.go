@@ -67,7 +67,6 @@ func applyWithHooks(ctx context.Context, opts Options, hooks applyHooks) error {
 			return err
 		}
 	}
-	refreshThumbnailDaemons(ctx, runner, opts.State.User.Username, home)
 	return nil
 }
 
@@ -126,17 +125,6 @@ func managedHome(configured string) (string, error) {
 		return configured, nil
 	}
 	return os.UserHomeDir()
-}
-
-func refreshThumbnailDaemons(ctx context.Context, runner run.CommandRunner, username, _ string) {
-	if username == "" {
-		return
-	}
-	for _, daemon := range []string{"gvfsd", "gvfsd-fuse", "Thunar", "thunar"} {
-		_ = runner.Command(ctx, "pkill", "-u", username, "-x", daemon)
-	}
-	_ = runner.Command(ctx, "pkill", "-u", username, "-f", "gvfs-udisks2-volume-monitor")
-	_ = runner.Command(ctx, "pkill", "-u", username, "-f", "tumbler-1/tumblerd")
 }
 
 //nolint:gocyclo // Source and destination ownership checks remain linear so every collision fails before copying.

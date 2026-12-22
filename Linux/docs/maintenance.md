@@ -171,12 +171,16 @@ run `wahrwelt doctor` and check the relevant log.
   first. On Hyprland 0.55+, dispatch commands must use the Lua dispatcher API;
   Wahrwelt binds should go through `lib/wahrwelt.lua` helpers or direct
   `hl.dsp.*` calls, not old `hyprctl dispatch movewindow l` style strings.
-- **Thunar shows generic icons instead of image previews.** Check that
-  `tumbler` is running (`pgrep -f tumbler-1/tumblerd`), that
-  `~/.cache/thumbnails/normal/` is writable, and that `XDG_DATA_DIRS`
-  contains `/run/current-system/sw/share` and `~/.nix-profile/share`. If end4
-  is active, this is most likely upstream `env = XDG_DATA_DIRS,...` leaking
-  through - re-apply and re-login.
+- **Folders or Open/Save dialogs open in the wrong app.** `Super+E` opens
+  Luciole. Check `xdg-mime query default inode/directory` (expected
+  `dev.noctalia.luciole.desktop`). A user `~/.config/xdg-desktop-portal/`
+  override takes precedence over system settings. Log out and back in after
+  switching generations. Applications with their own pickers keep them.
+- **Luciole colors are stale.** Noctalia v5 uses its built-in Luciole template.
+  For Caelestia, Noctalia v4 and both end4 variants check
+  `systemctl --user status luciole-colors.path` and `~/.config/luciole/colors.toml`.
+  In Luciole, choose Automatic to follow the active palette. Preferences
+  saved in `settings.toml` override the defaults in `config.toml`.
 - **`apply --no-switch` fails at dry-build.** Read the Nix error tail; the
   installer aborts before touching `/etc/nixos`. Re-run
   `make -C Linux/installer nix-hm-eval` to localise the failure to a single

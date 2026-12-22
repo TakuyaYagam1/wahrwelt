@@ -52,6 +52,10 @@ let
       };
       theme = {
         mode = "dark";
+        templates = {
+          enable_builtin_templates = true;
+          builtin_ids = [ "luciole" ];
+        };
       };
     };
     customPalettes = lib.mkForce { };

@@ -219,6 +219,11 @@ let
           'hl.bind("SHIFT + SUPER + ALT + Slash", hl.dsp.exec_cmd("qs -p $HOME/.config/quickshell/$qsConfig/welcome.qml"))' \
           '/^hl\.bind("SHIFT + SUPER + ALT + Slash", hl\.dsp\.exec_cmd("qs -p \$HOME\/.config\/quickshell\/\$qsConfig\/welcome\.qml"))$/d' \
           'Wahrwelt start-shell owns end4 QuickShell welcome lifecycle'
+        sed -i 's/^fileManager = .*/fileManager = "luciole"/' "$out/hyprland/variables.lua"
+        grep -Fxq 'fileManager = "luciole"' "$out/hyprland/variables.lua" || {
+          echo "missing end4 file manager binding" >&2
+          exit 1
+        }
         strict_replace_line_from_files "$out/hyprland/variables.lua" \
           ${upstreamSettingsApp} \
           ${managedSettingsApp} \

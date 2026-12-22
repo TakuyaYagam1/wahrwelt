@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -27,6 +27,10 @@
     };
     quickshell = {
       url = "github:outfoxxed/quickshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    luciole = {
+      url = "github:noctalia-dev/luciole/v1.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
@@ -151,6 +155,7 @@
                 inputs.noctalia.homeModules.default
             )
             ./Linux/NixOS/home/shells
+            ./Linux/NixOS/home/programs/luciole.nix
             ./Linux/NixOS/home/caelestia
             ./Linux/NixOS/home/noctalia
             ./Linux/NixOS/home/end4
@@ -169,12 +174,12 @@
         {
           config,
           lib,
-          pkgs,
           ...
         }:
         {
           imports = [
             ./Linux/NixOS/modules/mysetup-options.nix
+            ./Linux/NixOS/programs/xdg-portal.nix
             home-manager.nixosModules.home-manager
           ];
 
@@ -228,7 +233,11 @@
             xwayland.enable = lib.mkDefault true;
           };
 
-          services.dbus.enable = lib.mkDefault true;
+          services = {
+            dbus.enable = lib.mkDefault true;
+            gvfs.enable = lib.mkDefault true;
+            udisks2.enable = lib.mkDefault true;
+          };
 
           users.users.${config.wahrwelt.user.username} = {
             isNormalUser = lib.mkDefault true;
@@ -236,21 +245,7 @@
             home = lib.mkDefault config.wahrwelt.user.homeDirectory;
           };
 
-          xdg.portal = {
-            enable = lib.mkDefault true;
-            xdgOpenUsePortal = lib.mkDefault true;
-            extraPortals = with pkgs; [
-              xdg-desktop-portal-gtk
-              xdg-desktop-portal-hyprland
-            ];
-            config = {
-              common.default = lib.mkDefault [ "gtk" ];
-              hyprland.default = lib.mkDefault [
-                "hyprland"
-                "gtk"
-              ];
-            };
-          };
+          _module.args.wahrweltLib = wahrweltLib;
 
           home-manager = {
             useGlobalPkgs = lib.mkDefault true;
@@ -354,6 +349,7 @@
         mysetup = self.packages.${system}.wahrwelt;
         omnirouter = omnirouterPackageFor system;
         quickshell = quickshellPackageFor system;
+        luciole = (installerOutputsFor system).packages.luciole;
         default = self.packages.${system}.wahrwelt;
       });
 

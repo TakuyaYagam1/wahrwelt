@@ -73,7 +73,7 @@
             "terminal": ["kitty"],
             "audio": ["pavucontrol"],
             "playback": ["mpv"],
-            "explorer": ["thunar"]
+            "explorer": ["luciole"]
         },
         "idle": {
             "lockBeforeSleep": true,

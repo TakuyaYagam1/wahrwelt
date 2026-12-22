@@ -185,6 +185,11 @@ assert builtins.elem "vscode" desktopNames;
 assert builtins.elem "wpsoffice" desktopNames;
 assert !(builtins.elem "firefox" desktopNames);
 assert !(builtins.elem "libreoffice" desktopNames);
+assert !(minimalHome.config.xdg.configFile ? "luciole/config.toml");
+assert desktopHome.config.xdg.configFile ? "luciole/config.toml";
+assert mimeDefaults."inode/directory" == [ "dev.noctalia.luciole.desktop" ];
+assert mimeDefaults."application/zip" == [ "dev.noctalia.luciole.desktop" ];
+assert desktopHome.config.caelestiaShellSettings.general.apps.explorer == [ "luciole" ];
 assert mimeDefaults."text/markdown" == [ "code.desktop" ];
 assert
   mimeDefaults."application/vnd.openxmlformats-officedocument.wordprocessingml.document" == [

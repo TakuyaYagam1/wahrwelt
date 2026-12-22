@@ -106,6 +106,36 @@ func TestPlanFlakePreservesManuallySelectedKnownChannel(t *testing.T) {
 	}
 }
 
+func TestPlanFlakeUpdateMigratesPreviousStableChannel(t *testing.T) {
+	state := config.Default()
+	current := testFlakeTemplate(t, state)
+	doc, err := parseFlake(current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const previousURL = `"github:NixOS/nixpkgs/nixos-26.05"`
+	fields := doc.values()
+	stableURL := fields["inputs.nixpkgs-stable.url"]
+	if stableURL == "" || stableURL == previousURL {
+		t.Fatal("expected a newer stable channel in the independent wrapper")
+	}
+	old := strings.Replace(current, stableURL, previousURL, 1)
+	fields["inputs.nixpkgs-stable.url"] = previousURL
+	previous, err := json.Marshal(flakeBaseline{Version: 1, Fields: fields})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, saved := range [][]byte{nil, previous} {
+		plan, err := PlanFlakeUpdate(old, state, saved)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plan.Content != current {
+			t.Fatalf("stable upgrade changed unexpected fields:\n%s", plan.Content)
+		}
+	}
+}
+
 func TestPlanFlakeUpdateKeepsHostSource(t *testing.T) {
 	state := config.Default()
 	first := testFlakePlan(t, testFlakeTemplate(t, state), state, nil)

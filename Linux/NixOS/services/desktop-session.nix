@@ -15,7 +15,6 @@ in
   services = {
     dbus.enable = true;
     gvfs.enable = desktopOrMore;
-    tumbler.enable = desktopOrMore;
     udisks2.enable = desktopOrMore;
     omnirouter.enable = cfg.features.omnirouter;
     portainer.enable = cfg.features.portainer;

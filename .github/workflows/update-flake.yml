@@ -33,6 +33,20 @@ jobs:
             keep-outputs = true
             experimental-features = nix-command flakes
 
+      - name: Pin the latest stable Luciole release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh api repos/noctalia-dev/luciole/releases/latest --jq .tag_name)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          current="$(jq -er '.nodes[.nodes.root.inputs.luciole].original.ref' flake.lock)"
+          if [[ "$current" != "$tag" ]] && printf '%s\n' "$current" "$tag" | sort -VC; then
+            sed -i -E "s|github:noctalia-dev/luciole/v[0-9.]+|github:noctalia-dev/luciole/$tag|" \
+              flake.nix Linux/NixOS/{flake.nix,lib/preset-inputs.nix} \
+              Linux/NixOS/presets/{desktop,developer,personal}/flake.nix
+          fi
+
       - name: Update managed flake inputs
         run: |
           update_flake_without_codex() {
@@ -128,6 +142,13 @@ jobs:
       - name: Realize managed QuickShell transition artifact
         run: make -C Linux nix-shell-transition-build
 
+      - name: Build Luciole and check desktop integration
+        run: |
+          luciole="$(nix build --no-link --print-out-paths --no-write-lock-file .#luciole)"
+          test -x "$luciole/bin/luciole"
+          test -f "$luciole/share/applications/dev.noctalia.luciole.desktop"
+          test -f "$luciole/share/xdg-desktop-portal/portals/luciole.portal"
+
       - name: Build Caelestia shell
         working-directory: Linux/NixOS
         run: nix build --no-link --print-build-logs '.#nixosConfigurations.NixOS.config.home-manager.users.user.programs.caelestia.package'
@@ -148,6 +169,8 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           if git diff --exit-code \
+            flake.nix Linux/NixOS/flake.nix Linux/NixOS/lib/preset-inputs.nix \
+            Linux/NixOS/presets/*/flake.nix \
             flake.lock \
             Linux/NixOS/flake.lock \
             Linux/NixOS/presets/*/flake.lock > /dev/null; then
@@ -166,6 +189,12 @@ jobs:
           branch: "update-flake-locks"
           delete-branch: true
           add-paths: |
+            flake.nix
+            Linux/NixOS/flake.nix
+            Linux/NixOS/lib/preset-inputs.nix
+            Linux/NixOS/presets/desktop/flake.nix
+            Linux/NixOS/presets/developer/flake.nix
+            Linux/NixOS/presets/personal/flake.nix
             flake.lock
             Linux/NixOS/flake.lock
             Linux/NixOS/presets/minimal/flake.lock

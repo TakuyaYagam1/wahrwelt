@@ -33,6 +33,12 @@ let
         find $out -name '*.py' -print0 | xargs -0 sed -i 's|^#!.*ILLOGICAL_IMPULSE_VIRTUAL_ENV.*|#!/usr/bin/env python3|'
         sed -i 's|/dev/pts/\*|/dev/pts/* 2>/dev/null|' $out/scripts/colors/applycolor.sh
 
+        substituteInPlace "$out/modules/common/Config.qml" \
+          --replace-fail '"org.kde.dolphin"' '"dev.noctalia.luciole"'
+        substituteInPlace "$out/modules/ii/bar/AvatarPopup.qml" "$out/modules/ii/settings/pages/Profile.qml" \
+          --replace-fail '["dolphin", Config.options.profile.avatarPath]' \
+                         '["luciole", Config.options.profile.avatarPath]'
+
         ${pythonEnv}/bin/python ${quickshellPatcher} "$out" ${pkgs.lib.escapeShellArg updaterNotice}
         ${pythonEnv}/bin/python ${liveWallpaperPatcher} "$out" \
           --variant pc --patch ${liveWallpaperPatch}

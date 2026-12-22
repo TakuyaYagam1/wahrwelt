@@ -87,7 +87,7 @@ var flakeTemplate = template.Must(template.New("flake.nix").Funcs(template.FuncM
   inputs = {
 {{ if eq .LockMode "independent" }}
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

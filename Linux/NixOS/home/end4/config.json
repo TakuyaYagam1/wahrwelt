@@ -225,7 +225,7 @@
     "hoverToReveal": true,
     "ignoredAppRegexes": [],
     "monochromeIcons": false,
-    "pinnedApps": ["org.kde.dolphin", "kitty"],
+    "pinnedApps": ["dev.noctalia.luciole", "kitty"],
     "pinnedOnStartup": false
   },
   "hacks": {
@@ -251,7 +251,7 @@
     "ui": "en_US"
   },
   "launcher": {
-    "pinnedApps": ["org.kde.dolphin", "kitty", "cmake-gui"]
+    "pinnedApps": ["dev.noctalia.luciole", "kitty", "cmake-gui"]
   },
   "light": {
     "antiFlashbang": {
