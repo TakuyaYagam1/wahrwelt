@@ -142,6 +142,7 @@ in
       # Skip the GNOME Shell theme and its source fetch, but keep desktop font and color-scheme settings.
       gnome.colors.enable = false;
       neovim.enable = false;
+      river.enable = false;
       rofi.enable = false;
       # Sine and user-installed mods own the browser theme.
       zen-browser.enable = false;

@@ -7,7 +7,6 @@ with pkgs-stable;
   grype
   hubble
   osv-scanner
-  pacu
   prowler
   syft
   tetragon
