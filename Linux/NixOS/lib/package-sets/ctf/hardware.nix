@@ -30,7 +30,6 @@ with pkgs-stable;
   minicom
   multimon-ng
   openocd
-  owl
   pixiewps
   proxmark3
   redfang

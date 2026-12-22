@@ -109,6 +109,8 @@ let
         inherit preset;
       };
       features = (defaults.features or { }) // {
+        # Force evaluation of the optional stable package set in the personal CI host.
+        ctfTools = preset == "personal";
         secureBoot = false;
       };
     };

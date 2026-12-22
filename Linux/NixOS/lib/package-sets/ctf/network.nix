@@ -86,7 +86,6 @@ with pkgs-stable;
   pwnat
   python3Packages.impacket
   python3Packages.scapy
-  rdesktop
   redsocks
   responder
   rustscan
@@ -120,7 +119,8 @@ with pkgs-stable;
   vpnc
   whois
   wireguard-tools
-  witnessme
+  # On 26.11 imgcat's tests require TensorFlow, which has no Python 3.14 build.
+  (witnessme.override { python3 = python313; })
   wstunnel
   yersinia
   zgrab2
