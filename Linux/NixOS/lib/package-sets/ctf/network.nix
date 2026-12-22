@@ -120,7 +120,11 @@ with pkgs-stable;
   whois
   wireguard-tools
   # On 26.11 imgcat's tests require TensorFlow, which has no Python 3.14 build.
-  (witnessme.override { python3 = python313; })
+  ((witnessme.override { python3 = python313; }).overridePythonAttrs (old: {
+    # witnessme.signatures imports pkg_resources at runtime, not just during tests.
+    dependencies = old.dependencies ++ [ python313.pkgs.pkg-resources-backport ];
+    pythonImportsCheck = old.pythonImportsCheck ++ [ "witnessme.signatures" ];
+  }))
   wstunnel
   yersinia
   zgrab2
