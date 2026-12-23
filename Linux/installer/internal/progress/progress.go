@@ -31,6 +31,43 @@ const maxPending = 64 * 1024
 
 var spinnerFrames = [...]string{"◐", "◓", "◑", "◒"}
 
+type Stats struct {
+	BuildsObserved   int
+	Downloads        int
+	TotalDerivations int
+	Elapsed          time.Duration
+}
+
+type Aggregator struct {
+	mu    sync.Mutex
+	stats Stats
+}
+
+func NewAggregator() *Aggregator {
+	return &Aggregator{}
+}
+
+func (a *Aggregator) Add(stats Stats) {
+	if a == nil {
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.stats.BuildsObserved += stats.BuildsObserved
+	a.stats.Downloads += stats.Downloads
+	a.stats.TotalDerivations += stats.TotalDerivations
+	a.stats.Elapsed += stats.Elapsed
+}
+
+func (a *Aggregator) Snapshot() Stats {
+	if a == nil {
+		return Stats{}
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.stats
+}
+
 type Display struct {
 	out io.Writer
 
@@ -45,11 +82,17 @@ type Display struct {
 	frame            int
 	running          bool
 	done             chan struct{}
+	recorded         bool
+	aggregator       *Aggregator
 	wait             sync.WaitGroup
 }
 
 func New(out io.Writer) *Display {
-	return &Display{out: out}
+	return NewWithAggregator(out, nil)
+}
+
+func NewWithAggregator(out io.Writer, aggregator *Aggregator) *Display {
+	return &Display{out: out, aggregator: aggregator}
 }
 
 func (d *Display) Start(command string) {
@@ -69,6 +112,7 @@ func (d *Display) Start(command string) {
 	d.totalDerivations = 0
 	d.pending = ""
 	d.frame = 0
+	d.recorded = false
 	d.running = true
 	d.done = make(chan struct{})
 	_, _ = fmt.Fprint(d.out, "\x1b[?25l\x1b[2J\x1b[H")
@@ -171,6 +215,35 @@ func (d *Display) renderLocked(elapsed time.Duration) {
 	_, _ = fmt.Fprint(d.out, "\n")
 }
 
+func (d *Display) localStatsLocked(elapsed time.Duration) Stats {
+	return Stats{
+		BuildsObserved:   d.derivations,
+		Downloads:        d.downloads,
+		TotalDerivations: d.totalDerivations,
+		Elapsed:          elapsed,
+	}
+}
+
+func (d *Display) recordLocked() {
+	if d.recorded {
+		return
+	}
+	if d.aggregator != nil {
+		d.aggregator.Add(d.localStatsLocked(time.Since(d.started)))
+	}
+	d.recorded = true
+}
+
+func (d *Display) renderFinalLocked(stats Stats) {
+	_, _ = fmt.Fprintf(d.out, "\x1b[H\x1b[2J%s\n\n[done] phase: completed\ncommand: %s\nbuilds observed: %d",
+		logo, d.command, stats.BuildsObserved)
+	if stats.TotalDerivations > 0 {
+		percent := stats.BuildsObserved * 100 / stats.TotalDerivations
+		_, _ = fmt.Fprintf(d.out, "/%d (%d%%)", stats.TotalDerivations, percent)
+	}
+	_, _ = fmt.Fprintf(d.out, "\ndownloads: %d\nelapsed: %s\n", stats.Downloads, formatDuration(stats.Elapsed))
+}
+
 func (d *Display) Stop(_ error) {
 	if d == nil || d.out == nil {
 		return
@@ -185,6 +258,7 @@ func (d *Display) Stop(_ error) {
 	d.mu.Unlock()
 	d.wait.Wait()
 	d.mu.Lock()
+	d.recordLocked()
 	defer d.mu.Unlock()
 	// Clear the rendered frame and restore the cursor before callers print an
 	// error or continue with another command.
@@ -206,7 +280,12 @@ func (d *Display) FinishSuccessAndWait() {
 	d.wait.Wait()
 
 	d.mu.Lock()
-	d.renderLocked(time.Since(d.started))
+	d.recordLocked()
+	stats := d.localStatsLocked(time.Since(d.started))
+	if d.aggregator != nil {
+		stats = d.aggregator.Snapshot()
+	}
+	d.renderFinalLocked(stats)
 	_, _ = fmt.Fprintf(d.out, "\x1b[32m%s\x1b[0m\nPress Enter to close...\n\x1b[?25h", successLabel(d.command))
 	d.mu.Unlock()
 

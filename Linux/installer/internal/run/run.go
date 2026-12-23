@@ -45,11 +45,18 @@ type Runner struct {
 	Stderr           io.Writer
 	Redact           func(string) string
 	holdSuccess      *bool
+	aggregator       *progress.Aggregator
 }
 
 func New(dryRun bool) Runner {
 	holdSuccess := false
-	return Runner{DryRun: dryRun, Stdout: os.Stdout, Stderr: os.Stderr, holdSuccess: &holdSuccess}
+	return Runner{
+		DryRun:      dryRun,
+		Stdout:      os.Stdout,
+		Stderr:      os.Stderr,
+		holdSuccess: &holdSuccess,
+		aggregator:  progress.NewAggregator(),
+	}
 }
 
 func (r Runner) IsDryRun() bool {
@@ -344,7 +351,7 @@ func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display
 	if !r.interactiveProgressEnabled() {
 		return nil
 	}
-	display := progress.New(stdout)
+	display := progress.NewWithAggregator(stdout, r.aggregator)
 	display.Start(command)
 	return display
 }

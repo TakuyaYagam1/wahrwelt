@@ -134,3 +134,21 @@ func TestDisplayCleanupUsesCleanupSuccessLabel(t *testing.T) {
 		t.Fatalf("cleanup was mislabeled as a rebuild:\n%s", text)
 	}
 }
+func TestDisplaySuccessUsesCumulativeStats(t *testing.T) {
+	var out bytes.Buffer
+	aggregate := NewAggregator()
+
+	first := NewWithAggregator(&out, aggregate)
+	first.Start("$ nix build")
+	first.Observe([]byte("these 2 derivations will be built\nbuilding '/nix/store/first.drv'\ncopying path '/nix/store/input'\n"))
+	first.Stop(nil)
+
+	final := NewWithAggregator(&out, aggregate)
+	final.Start("$ nixos-rebuild switch")
+	final.FinishSuccessAndWait()
+
+	text := out.String()
+	if !strings.Contains(text, "builds observed: 1/2 (50%)") || !strings.Contains(text, "downloads: 1") {
+		t.Fatalf("final screen did not include cumulative stats:\n%s", text)
+	}
+}
