@@ -1,0 +1,103 @@
+package progress
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+func TestDisplayRendersExactLogoAndObservedProgress(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build --print-out-paths")
+	d.Observe([]byte("building '/nix/store/example.drv'\ncopying path '/nix/store/input'\n"))
+	d.Stop(nil)
+
+	text := out.String()
+	for _, want := range []string{
+		" _    _   ___   _   _ ______  _    _  _____  _      _____",
+		"| |  | | / _ \\ | | | || ___ \\| |  | ||  ___|| |    |_   _|",
+		"builds observed: 1",
+		"downloads: 1",
+		"$ nix build --print-out-paths",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("display missing %q in:\n%s", want, text)
+		}
+	}
+}
+
+func TestDisplayDoesNotInventETAWithoutTotal(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("building '/nix/store/example.drv'\n"))
+	d.Stop(nil)
+	if strings.Contains(out.String(), "ETA") {
+		t.Fatalf("display invented ETA without a known total:\n%s", out.String())
+	}
+}
+func TestDisplayShowsSpinnerAndPercentageWhenTotalIsKnown(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("these 4 derivations will be built\nbuilding '/nix/store/example.drv'\n"))
+	d.Stop(nil)
+
+	text := out.String()
+	if !strings.Contains(text, "[") || !strings.Contains(text, "] phase: building") {
+		t.Fatalf("display missing spinner frame:\n%s", text)
+	}
+	if !strings.Contains(text, "builds observed: 1/4 (25%)") {
+		t.Fatalf("display missing percentage:\n%s", text)
+	}
+}
+
+func TestDisplaySummaryOnlySetsTotal(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("these 4 derivations will be built\nbuilding '/nix/store/example.drv'\n"))
+	d.Stop(nil)
+
+	text := out.String()
+	if !strings.Contains(text, "builds observed: 1") {
+		t.Fatalf("summary line counted as a build:\n%s", text)
+	}
+	if strings.Contains(text, "builds observed: 2") {
+		t.Fatalf("summary line incremented observed builds:\n%s", text)
+	}
+}
+
+func TestDisplayParsesCarriageReturnAndANSIStatusLines(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("\x1b[2Kthese 2 derivations will be built\r\x1b[2Kbuilding '/nix/store/example.drv'\r\x1b[2Kcopying path '/nix/store/input'\n"))
+	d.Stop(nil)
+
+	text := out.String()
+	if !strings.Contains(text, "builds observed: 1") {
+		t.Fatalf("carriage-return build line was not parsed:\n%s", text)
+	}
+	if !strings.Contains(text, "downloads: 1") {
+		t.Fatalf("carriage-return copy line was not parsed:\n%s", text)
+	}
+	if !strings.Contains(text, "builds observed: 1/2 (50%)") {
+		t.Fatalf("ANSI-stripped total was not parsed:\n%s", text)
+	}
+}
+
+func TestDisplayStartResetsCountersAndSpinner(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("building '/nix/store/first.drv'\ncopying path '/nix/store/input'\n"))
+	d.Stop(nil)
+
+	d.Start("$ nix build again")
+	if d.derivations != 0 || d.downloads != 0 || d.totalDerivations != 0 || d.pending != "" || d.frame != 1 {
+		t.Fatalf("display state was not reset: derivations=%d downloads=%d total=%d pending=%q frame=%d", d.derivations, d.downloads, d.totalDerivations, d.pending, d.frame)
+	}
+	d.Stop(nil)
+}

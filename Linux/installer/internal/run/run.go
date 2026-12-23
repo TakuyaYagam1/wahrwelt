@@ -9,12 +9,9 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
-)
 
-const (
-	tailBufferSize      = 64 * 1024
-	failureTailMaxLines = 60
-	failureTailMaxBytes = 4096
+	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/progress"
+	"github.com/charmbracelet/x/term"
 )
 
 type CommandRunner interface {
@@ -31,10 +28,12 @@ type PinnedDirectoryOutputRunner interface {
 }
 
 type Runner struct {
-	DryRun bool
-	Stdout io.Writer
-	Stderr io.Writer
-	Redact func(string) string
+	DryRun           bool
+	Plain            bool
+	forceInteractive bool
+	Stdout           io.Writer
+	Stderr           io.Writer
+	Redact           func(string) string
 }
 
 func New(dryRun bool) Runner {
@@ -48,39 +47,72 @@ func (r Runner) IsDryRun() bool {
 func (r Runner) Command(ctx context.Context, name string, args ...string) error {
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	stderr := writerOrDefault(r.Stderr, os.Stderr)
-	if _, err := fmt.Fprintln(stdout, r.commandLog(name, args)); err != nil {
-		return fmt.Errorf("write command log: %w", err)
+	commandLog := r.commandLog(name, args)
+	display := r.startDisplay(stdout, commandLog)
+	if display == nil {
+		if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
+			return fmt.Errorf("write command log: %w", err)
+		}
 	}
 	if r.DryRun {
+		if display != nil {
+			display.Stop(nil)
+		}
 		return nil
 	}
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
-	stdoutBuf := newTailBuffer(tailBufferSize)
-	stderrBuf := newTailBuffer(tailBufferSize)
-	cmd.Stdout = io.MultiWriter(stdout, &stdoutBuf)
-	cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
+	var stdoutBuf, stderrBuf bytes.Buffer
+	if display != nil {
+		cmd.Stdout = io.MultiWriter(&stdoutBuf, progressObserver{display: display})
+		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+	} else {
+		cmd.Stdout = io.MultiWriter(stdout, &stdoutBuf)
+		cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
+	}
 	cmd.Stdin = os.Stdin
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("%s failed: %w%s", name, err, formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
+	err := cmd.Run()
+	if display != nil {
+		display.Stop(err)
+	}
+	if err != nil {
+		return fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 	}
 	return nil
 }
 
 func (r Runner) Output(ctx context.Context, name string, args ...string) (string, error) {
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
-	if _, err := fmt.Fprintln(stdout, r.commandLog(name, args)); err != nil {
-		return "", fmt.Errorf("write command log: %w", err)
+	commandLog := r.commandLog(name, args)
+	display := r.startDisplay(stdout, commandLog)
+	if display == nil {
+		if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
+			return "", fmt.Errorf("write command log: %w", err)
+		}
 	}
 	if r.DryRun {
+		if display != nil {
+			display.Stop(nil)
+		}
 		return "", nil
 	}
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
-	var out bytes.Buffer
-	stderrBuf := newTailBuffer(tailBufferSize)
-	cmd.Stdout = &out
-	cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("%s failed: %w%s", name, err, formatCommandFailureOutput(out.String(), stderrBuf.String()))
+	var out, stderrBuf bytes.Buffer
+	if display != nil {
+		cmd.Stdout = io.MultiWriter(&out, progressObserver{display: display})
+	} else {
+		cmd.Stdout = &out
+	}
+	if display != nil {
+		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+	} else {
+		cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
+	}
+	err := cmd.Run()
+	if display != nil {
+		display.Stop(err)
+	}
+	if err != nil {
+		return "", fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(out.String(), stderrBuf.String()))
 	}
 	return strings.TrimSpace(out.String()), nil
 }
@@ -97,10 +129,17 @@ func (r Runner) OutputInPinnedDirectory(ctx context.Context, directory *os.File,
 		return "", fmt.Errorf("pinned command cwd is not a directory")
 	}
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
-	if _, err := fmt.Fprintln(stdout, r.commandLog(name, args)); err != nil {
-		return "", fmt.Errorf("write command log: %w", err)
+	commandLog := r.commandLog(name, args)
+	display := r.startDisplay(stdout, commandLog)
+	if display == nil {
+		if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
+			return "", fmt.Errorf("write command log: %w", err)
+		}
 	}
 	if r.DryRun {
+		if display != nil {
+			display.Stop(nil)
+		}
 		return "", nil
 	}
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
@@ -109,14 +148,24 @@ func (r Runner) OutputInPinnedDirectory(ctx context.Context, directory *os.File,
 	// its public name is concurrently renamed or replaced. Using /proc/self with
 	// ExtraFiles is invalid because chdir precedes the child FD remap.
 	cmd.Dir = fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), directory.Fd())
-	var out bytes.Buffer
-	stderrBuf := newTailBuffer(tailBufferSize)
-	cmd.Stdout = &out
-	cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
+	var out, stderrBuf bytes.Buffer
+	if display != nil {
+		cmd.Stdout = io.MultiWriter(&out, progressObserver{display: display})
+	} else {
+		cmd.Stdout = &out
+	}
+	if display != nil {
+		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+	} else {
+		cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
+	}
 	err = cmd.Run()
 	runtime.KeepAlive(directory)
+	if display != nil {
+		display.Stop(err)
+	}
 	if err != nil {
-		return "", fmt.Errorf("%s failed: %w%s", name, err, formatCommandFailureOutput(out.String(), stderrBuf.String()))
+		return "", fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(out.String(), stderrBuf.String()))
 	}
 	return strings.TrimSpace(out.String()), nil
 }
@@ -172,7 +221,7 @@ func shellQuote(value string) string {
 	if isShellSafe(value) {
 		return value
 	}
-	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
+	return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 }
 
 func isShellSafe(value string) bool {
@@ -189,64 +238,51 @@ func isShellSafe(value string) bool {
 	return true
 }
 
+func commandError(ctx context.Context, commandErr error) error {
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return ctxErr
+	}
+	return commandErr
+}
+
 func formatCommandFailureOutput(stdout, stderr string) string {
-	stdout = tailText(stdout, failureTailMaxLines, failureTailMaxBytes)
-	stderr = tailText(stderr, failureTailMaxLines, failureTailMaxBytes)
+	stdoutEmpty := strings.TrimSpace(stdout) == ""
+	stderrEmpty := strings.TrimSpace(stderr) == ""
 	switch {
-	case stdout == "" && stderr == "":
+	case stdoutEmpty && stderrEmpty:
 		return ""
-	case stdout == "" && stderr != "":
+	case stdoutEmpty:
 		return "\nstderr:\n" + stderr
-	case stdout != "" && (stderr == "" || stderr == stdout):
+	case stderrEmpty || stderr == stdout:
 		return "\noutput:\n" + stdout
 	default:
 		return "\nstdout:\n" + stdout + "\nstderr:\n" + stderr
 	}
 }
 
-func tailText(text string, maxLines, maxBytes int) string {
-	trimmed := strings.TrimSpace(text)
-	if trimmed == "" {
-		return ""
-	}
-	lines := strings.Split(trimmed, "\n")
-	truncated := false
-	if len(lines) > maxLines {
-		lines = lines[len(lines)-maxLines:]
-		truncated = true
-	}
-	joined := strings.Join(lines, "\n")
-	if len(joined) > maxBytes {
-		joined = joined[len(joined)-maxBytes:]
-		truncated = true
-	}
-	if !truncated {
-		return joined
-	}
-	return "[last command output]\n" + joined
+type progressObserver struct {
+	display *progress.Display
 }
 
-type tailBuffer struct {
-	buf      []byte
-	maxBytes int
-}
-
-func newTailBuffer(maxBytes int) tailBuffer {
-	return tailBuffer{maxBytes: maxBytes}
-}
-
-func (b *tailBuffer) Write(p []byte) (int, error) {
-	if b.maxBytes <= 0 {
-		return len(p), nil
-	}
-	b.buf = append(b.buf, p...)
-	if len(b.buf) > b.maxBytes {
-		copy(b.buf, b.buf[len(b.buf)-b.maxBytes:])
-		b.buf = b.buf[:b.maxBytes]
-	}
+func (w progressObserver) Write(p []byte) (int, error) {
+	w.display.Observe(p)
 	return len(p), nil
 }
 
-func (b tailBuffer) String() string {
-	return string(b.buf)
+func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display {
+	if r.DryRun || r.Plain {
+		return nil
+	}
+	if r.forceInteractive {
+		display := progress.New(stdout)
+		display.Start(command)
+		return display
+	}
+	file, ok := stdout.(*os.File)
+	if !ok || !term.IsTerminal(file.Fd()) {
+		return nil
+	}
+	display := progress.New(stdout)
+	display.Start(command)
+	return display
 }

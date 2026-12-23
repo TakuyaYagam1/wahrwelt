@@ -71,8 +71,8 @@
       la = "eza -a --icons --group-directories-first";
       lt = "eza --tree --level=2 --icons";
 
-      cleanup = "nixy gc";
-      clean-full = "nixy gc-full";
+      cleanup = "wahrwelt gc";
+      cleanup-full = "wahrwelt gc --full";
       optimize = "sudo nix-store --optimise";
       logout = "systemctl restart display-manager.service";
       suspend = "systemctl suspend";

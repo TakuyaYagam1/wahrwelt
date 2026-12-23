@@ -56,15 +56,17 @@ func updateCommand(opts *Options) *cobra.Command {
 					return fmt.Errorf("update revision does not match this executable; run wahrwelt update without internal target flags")
 				}
 				return update.Run(cmd.Context(), update.Options{
-					Paths: p, DryRun: opts.DryRun, SkipSwitch: noSwitch, Inputs: args,
+					Paths: p, DryRun: opts.DryRun, Plain: opts.Plain, SkipSwitch: noSwitch, Inputs: args,
 					TargetRevision: revision, TargetURL: targetURL, SourceURL: sourceURL,
 				})
 			}
 			// A local checkout can inspect a migration before its first publication.
 			if opts.DryRun && opts.RepoRoot != "" {
-				return update.Run(cmd.Context(), update.Options{Paths: p, DryRun: true, Inputs: args})
+				return update.Run(cmd.Context(), update.Options{Paths: p, DryRun: true, Plain: opts.Plain, Inputs: args})
 			}
-			return refreshUpdate(cmd.Context(), run.New(false), p, args, noSwitch, opts.DryRun)
+			runner := run.New(false)
+			runner.Plain = opts.Plain
+			return refreshUpdate(cmd.Context(), runner, p, args, noSwitch, opts.DryRun)
 		},
 	}
 	cmd.Flags().BoolVar(&noSwitch, "no-switch", false, "build and validate without publishing or switching")

@@ -12,6 +12,7 @@ import (
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/cleanup"
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/config"
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/doctor"
+	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/gc"
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/paths"
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/rollback"
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/secrets"
@@ -62,6 +63,7 @@ func NewRootCommand() *cobra.Command {
 	root.PersistentFlags().StringVar(&opts.StatePath, "state", opts.StatePath, "machine-local state file")
 	root.PersistentFlags().StringVar(&opts.DraftPath, "draft", opts.DraftPath, "user draft state file")
 	root.PersistentFlags().BoolVar(&opts.DryRun, "dry-run", false, "print actions without changing files")
+	root.PersistentFlags().BoolVar(&opts.Plain, "plain", false, "disable the interactive progress UI")
 	root.PersistentFlags().BoolVar(&opts.Yes, "yes", false, "skip confirmation prompts where safe")
 	root.PersistentFlags().StringVar(&opts.Layout, "layout", "thin", "installed /etc/nixos layout: thin or full")
 	root.PersistentFlags().StringVar(&opts.LockMode, "lock-mode", string(apply.LockModeIndependent), "thin flake lock ownership: independent or managed")
@@ -71,6 +73,7 @@ func NewRootCommand() *cobra.Command {
 	root.AddCommand(updateCommand(&opts))
 	root.AddCommand(doctorCommand(&opts))
 	root.AddCommand(cleanupCommand(&opts))
+	root.AddCommand(gcCommand(&opts))
 	root.AddCommand(rollbackCommand(&opts))
 	root.AddCommand(printStateCommand(&opts))
 	root.AddCommand(migrateCommand(&opts))
@@ -137,6 +140,7 @@ func applyCommand(opts *Options) *cobra.Command {
 				LoadedStateProof: loadedStateProof,
 				Secrets:          secretValues,
 				DryRun:           opts.DryRun,
+				Plain:            opts.Plain,
 				AssumeYes:        opts.Yes,
 				SkipSwitch:       noSwitch,
 				Layout:           apply.Layout(opts.Layout),
@@ -214,10 +218,31 @@ func cleanupCommand(opts *Options) *cobra.Command {
 				Paths:  opts.Options,
 				State:  state,
 				DryRun: opts.DryRun,
+				Plain:  opts.Plain,
 				Yes:    opts.Yes,
 			})
 		},
 	}
+}
+
+func gcCommand(opts *Options) *cobra.Command {
+	var full bool
+	var retention string
+	cmd := &cobra.Command{
+		Use:   "gc",
+		Short: "Collect Nix garbage and optimise the store",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return gc.Run(cmd.Context(), gc.Options{
+				Full:      full,
+				Retention: retention,
+				DryRun:    opts.DryRun,
+				Plain:     opts.Plain,
+			})
+		},
+	}
+	cmd.Flags().BoolVar(&full, "full", false, "delete all old generations instead of applying retention")
+	cmd.Flags().StringVar(&retention, "retention", "14d", "safe garbage-collection retention period")
+	return cmd
 }
 
 func printStateCommand(opts *Options) *cobra.Command {

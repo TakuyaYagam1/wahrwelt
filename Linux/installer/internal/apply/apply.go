@@ -29,6 +29,7 @@ type Options struct {
 	LoadedStateProof LoadedStateProof
 	Secrets          config.Secrets
 	DryRun           bool
+	Plain            bool
 	AssumeYes        bool
 	SkipSwitch       bool
 	Layout           Layout
@@ -86,7 +87,9 @@ func Run(ctx context.Context, opts Options) error {
 
 	runner := opts.Runner
 	if runner == nil {
-		runner = run.New(opts.DryRun)
+		configured := run.New(opts.DryRun)
+		configured.Plain = opts.Plain
+		runner = configured
 	}
 	printApplyHeader(src, opts.Paths.NixOSDest, modes)
 	if err := authenticateRootAccessBeforeStaging(ctx, runner, opts.Paths.NixOSDest); err != nil {

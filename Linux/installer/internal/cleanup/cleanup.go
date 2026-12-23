@@ -19,12 +19,14 @@ type Options struct {
 	Paths  paths.Options
 	State  config.State
 	DryRun bool
+	Plain  bool
 	Yes    bool
 	Stdout io.Writer
 }
 
 func Run(ctx context.Context, opts Options) error {
 	runner := run.New(opts.DryRun)
+	runner.Plain = opts.Plain
 	if opts.Stdout != nil {
 		runner.Stdout = opts.Stdout
 		runner.Stderr = opts.Stdout

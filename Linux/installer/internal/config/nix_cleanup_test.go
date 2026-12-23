@@ -41,7 +41,7 @@ let
 in {
   script = (builtins.head helper.home.packages).text;
   cleanup = fish.programs.fish.shellAliases.cleanup;
-  full = fish.programs.fish.shellAliases.clean-full;
+  full = fish.programs.fish.shellAliases.cleanup-full;
   keepOutputs = settings.keep-outputs;
   keepDerivations = settings.keep-derivations;
 }`, root, retention)
@@ -59,7 +59,7 @@ in {
 			if err := json.Unmarshal(output, &rendered); err != nil {
 				t.Fatal(err)
 			}
-			if rendered.Cleanup != "nixy gc" || rendered.Full != "nixy gc-full" {
+			if rendered.Cleanup != "wahrwelt gc" || rendered.Full != "wahrwelt gc --full" {
 				t.Fatalf("cleanup aliases select the wrong modes: %s, %s", rendered.Cleanup, rendered.Full)
 			}
 			if !rendered.KeepOutputs || !rendered.KeepDerivations {

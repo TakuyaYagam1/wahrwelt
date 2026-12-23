@@ -147,6 +147,23 @@ func TestCommandLogSummarizesMultilineArgument(t *testing.T) {
 		t.Fatalf("multiline argument omission was not visible: %q", got)
 	}
 }
+func TestCommandLogQuotesApostrophes(t *testing.T) {
+	var stdout bytes.Buffer
+
+	err := Runner{DryRun: true, Stdout: &stdout}.Command(
+		context.Background(),
+		"printf",
+		"it's ready",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := strings.TrimSpace(stdout.String())
+	if !strings.Contains(got, `$ printf 'it'\''s ready'`) {
+		t.Fatalf("apostrophe was not POSIX-escaped: %q", got)
+	}
+}
 
 func TestOutputIncludesCapturedStderrOnFailure(t *testing.T) {
 	var stdout bytes.Buffer
@@ -174,15 +191,31 @@ func TestOutputIncludesCapturedStderrOnFailure(t *testing.T) {
 	}
 }
 
-func TestTailBufferKeepsBoundedSuffix(t *testing.T) {
-	buf := newTailBuffer(5)
-	if _, err := buf.Write([]byte("1234")); err != nil {
-		t.Fatal(err)
+func TestFailureOutputPreservesCompleteText(t *testing.T) {
+	output := formatCommandFailureOutput("first\nsecond\nthird", "stderr")
+	for _, want := range []string{"first", "second", "third", "stderr"} {
+		if !strings.Contains(output, want) {
+			t.Fatalf("failure output lost %q: %q", want, output)
+		}
 	}
-	if _, err := buf.Write([]byte("56789")); err != nil {
-		t.Fatal(err)
+}
+func TestCommandFailurePreservesCompleteOutput(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	err := Runner{Stdout: &stdout, Stderr: &stderr, forceInteractive: true}.Command(
+		context.Background(),
+		"sh",
+		"-c",
+		"printf 'first\\n'; printf 'middle\\n'; printf 'last\\n' >&2; exit 42",
+	)
+	if err == nil {
+		t.Fatal("expected command failure")
 	}
-	if got := buf.String(); got != "56789" {
-		t.Fatalf("unexpected tail buffer contents: got %q", got)
+	if !strings.Contains(stdout.String(), "\x1b[?25h\x1b[2J\x1b[H") {
+		t.Fatalf("interactive display did not clear before returning: %q", stdout.String())
+	}
+	for _, want := range []string{"first", "middle", "last", "exit status 42"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("expected complete failure output to contain %q, got:\n%s", want, err)
+		}
 	}
 }

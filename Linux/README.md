@@ -247,13 +247,13 @@ screen; GRUB and Plymouth need a reboot.
 | Build without installing | `nixos-update --no-switch` | Builds the candidate without publishing or activating it. |
 | Apply local Nix edits | `nixy rebuild --impure` | Rebuilds from the installed configuration. |
 | Routine cleanup | `cleanup` | Removes generations older than the retention window; preserves available build cache. |
-| Full cleanup | `clean-full` | Removes old generations and unused build cache; later builds may need it again. |
+| Full cleanup | `cleanup-full` | Removes old generations and unused build cache; later builds may need it again. |
 | Inspect the host | `wahrwelt doctor` | Checks the installation and reports recovery hints. |
 
-`cleanup` defaults to a 14-day retention window. `clean-full` can mean more
+`cleanup` defaults to a 14-day retention window. `cleanup-full` can mean more
 rebuilding next time; current generations and other GC roots remain protected.
-These Fish commands call `nixy gc` / `nixy gc-full`, which are separate from the
-installer's `wahrwelt cleanup` command.
+These Fish commands call `wahrwelt gc` / `wahrwelt gc --full`, which are separate
+from the installer's `wahrwelt cleanup` command.
 
 `nixos-update` uses the saved settings in `/etc/nixos/installer-state.json`.
 It follows the channel selected by the installed wrapper: `stable` uses `main`,

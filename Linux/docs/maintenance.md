@@ -91,10 +91,10 @@ such as Fish completions. It does not restore cache that was already deleted.
 For a full cleanup:
 
 ```bash
-clean-full
+cleanup-full
 ```
 
-`clean-full` runs `nixy gc-full`. It deletes old user and system generations
+`cleanup-full` runs `wahrwelt gc --full`. It deletes old user and system generations
 and collects unused build outputs with `keep-outputs` disabled for that run.
 Current generations and other GC roots remain protected. Old generations are
 no longer available for rollback, and later builds may download or rebuild

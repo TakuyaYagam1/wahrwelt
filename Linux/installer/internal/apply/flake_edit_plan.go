@@ -257,11 +257,18 @@ func renderFlakeAdditions(fields map[string]string, indent string) string {
 	var result strings.Builder
 	for _, name := range ordered {
 		if value, leaf := names[name][""]; leaf {
-			result.WriteString(indent + name + " = " + value + ";\n")
+			result.WriteString(indent)
+			result.WriteString(name)
+			result.WriteString(" = ")
+			result.WriteString(value)
+			result.WriteString(";\n")
 		} else {
-			result.WriteString(indent + name + " = {\n")
+			result.WriteString(indent)
+			result.WriteString(name)
+			result.WriteString(" = {\n")
 			result.WriteString(renderFlakeAdditions(names[name], indent+"  "))
-			result.WriteString(indent + "};\n")
+			result.WriteString(indent)
+			result.WriteString("};\n")
 		}
 	}
 	return result.String()

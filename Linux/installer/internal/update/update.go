@@ -23,6 +23,7 @@ import (
 type Options struct {
 	Paths          paths.Options
 	DryRun         bool
+	Plain          bool
 	SkipSwitch     bool
 	Inputs         []string
 	TargetRevision string
@@ -48,7 +49,9 @@ type installation struct {
 // files. A failed activation retains the built generation and backup for repair.
 func Run(ctx context.Context, opts Options) error {
 	if opts.Runner == nil {
-		opts.Runner = run.New(false)
+		configured := run.New(opts.DryRun)
+		configured.Plain = opts.Plain
+		opts.Runner = configured
 	}
 	if opts.Output == nil {
 		opts.Output = os.Stdout

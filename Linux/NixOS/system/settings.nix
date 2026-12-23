@@ -48,7 +48,7 @@
       cores = config.wahrwelt.nix.cores;
       auto-optimise-store = config.wahrwelt.host.autoOptimiseStore;
       # Retain build dependencies for surviving generations, including during automatic GC.
-      # clean-full overrides keep-outputs for a single collection.
+      # cleanup-full overrides keep-outputs for a single collection.
       keep-derivations = lib.mkDefault true;
       keep-outputs = lib.mkDefault true;
       warn-dirty = false;
