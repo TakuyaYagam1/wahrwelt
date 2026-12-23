@@ -20,6 +20,16 @@ type CommandRunner interface {
 	IsDryRun() bool
 }
 
+type SuccessHolder interface {
+	SetHoldSuccess(bool)
+}
+
+func HoldSuccess(runner CommandRunner) {
+	if holder, ok := runner.(SuccessHolder); ok {
+		holder.SetHoldSuccess(true)
+	}
+}
+
 // PinnedDirectoryOutputRunner runs exact argv with cwd pinned by an inherited
 // directory descriptor. It avoids converting a /proc/<pid>/fd path itself into
 // command input when the command recursively archives its operand.
@@ -34,14 +44,31 @@ type Runner struct {
 	Stdout           io.Writer
 	Stderr           io.Writer
 	Redact           func(string) string
+	holdSuccess      *bool
 }
 
 func New(dryRun bool) Runner {
-	return Runner{DryRun: dryRun, Stdout: os.Stdout, Stderr: os.Stderr}
+	holdSuccess := false
+	return Runner{DryRun: dryRun, Stdout: os.Stdout, Stderr: os.Stderr, holdSuccess: &holdSuccess}
 }
 
 func (r Runner) IsDryRun() bool {
 	return r.DryRun
+}
+
+func (r Runner) SetHoldSuccess(value bool) {
+	if r.holdSuccess != nil {
+		*r.holdSuccess = value
+	}
+}
+
+func (r Runner) consumeHoldSuccess() bool {
+	if r.holdSuccess == nil {
+		return false
+	}
+	value := *r.holdSuccess
+	*r.holdSuccess = false
+	return value
 }
 func (r Runner) authenticateSudo(ctx context.Context) error {
 	auth := r
@@ -88,7 +115,13 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 	cmd.Stdin = os.Stdin
 	err := cmd.Run()
 	if display != nil {
-		display.Stop(err)
+		if err == nil && r.consumeHoldSuccess() {
+			display.FinishSuccessAndWait()
+		} else {
+			display.Stop(err)
+		}
+	} else {
+		_ = r.consumeHoldSuccess()
 	}
 	if err != nil {
 		return fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))

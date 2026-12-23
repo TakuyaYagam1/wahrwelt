@@ -1,13 +1,17 @@
 package progress
 
 import (
+	"bufio"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/charmbracelet/x/term"
 )
 
 const logo = ` _    _   ___   _   _ ______  _    _  _____  _      _____
@@ -185,6 +189,34 @@ func (d *Display) Stop(_ error) {
 	// Clear the rendered frame and restore the cursor before callers print an
 	// error or continue with another command.
 	_, _ = fmt.Fprint(d.out, "\x1b[?25h\x1b[2J\x1b[H")
+}
+
+func (d *Display) FinishSuccessAndWait() {
+	if d == nil || d.out == nil {
+		return
+	}
+	d.mu.Lock()
+	if !d.running {
+		d.mu.Unlock()
+		return
+	}
+	d.running = false
+	close(d.done)
+	d.mu.Unlock()
+	d.wait.Wait()
+
+	d.mu.Lock()
+	d.renderLocked(time.Since(d.started))
+	_, _ = fmt.Fprint(d.out, "\x1b[32mRebuild successful\x1b[0m\nPress Enter to close...\n\x1b[?25h")
+	d.mu.Unlock()
+
+	if !term.IsTerminal(os.Stdin.Fd()) {
+		return
+	}
+	_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	_, _ = fmt.Fprint(d.out, "\x1b[2J\x1b[H")
 }
 
 func formatDuration(value time.Duration) string {

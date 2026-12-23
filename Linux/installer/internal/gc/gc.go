@@ -47,6 +47,7 @@ func runGC(ctx context.Context, runner run.CommandRunner, action, value, keepOut
 	if err := runner.Command(ctx, "sudo", append([]string{"nix-collect-garbage"}, args...)...); err != nil {
 		return fmt.Errorf("collect system Nix garbage: %w", err)
 	}
+	run.HoldSuccess(runner)
 	if err := runner.Command(ctx, "sudo", "nix-store", "--optimise"); err != nil {
 		return fmt.Errorf("optimise Nix store: %w", err)
 	}

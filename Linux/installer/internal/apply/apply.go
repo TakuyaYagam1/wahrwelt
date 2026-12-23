@@ -186,6 +186,7 @@ func runStagedApply(ctx context.Context, runner run.CommandRunner, src paths.Sou
 			return err
 		}
 	}
+	run.HoldSuccess(runner)
 	return pruneOwnedNixOSBackups(ctx, runner, opts.Paths.NixOSDest)
 }
 

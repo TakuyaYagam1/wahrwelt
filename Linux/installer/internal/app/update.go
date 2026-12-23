@@ -173,5 +173,6 @@ func runResolvedUpdate(ctx context.Context, runner run.CommandRunner, p paths.Op
 		args = append([]string{"--preserve-env=SSH_AUTH_SOCK", "--", executable}, args...)
 		executable = "sudo"
 	}
+	run.HoldSuccess(runner)
 	return runner.Command(ctx, executable, args...)
 }

@@ -101,3 +101,22 @@ func TestDisplayStartResetsCountersAndSpinner(t *testing.T) {
 	}
 	d.Stop(nil)
 }
+func TestDisplaySuccessLeavesFinalFrameVisible(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ nix build")
+	d.Observe([]byte("these 2 derivations will be built\nbuilding '/nix/store/example.drv'\ncopying path '/nix/store/input'\n"))
+	d.FinishSuccessAndWait()
+
+	text := out.String()
+	if !strings.Contains(text, "\x1b[32mRebuild successful\x1b[0m") {
+		t.Fatalf("success status is not green:\n%s", text)
+	}
+	if !strings.Contains(text, "builds observed: 1/2 (50%)") || !strings.Contains(text, "downloads: 1") {
+		t.Fatalf("final statistics missing:\n%s", text)
+	}
+	success := strings.LastIndex(text, "\x1b[32mRebuild successful\x1b[0m")
+	if clearIndex := strings.LastIndex(text, "\x1b[2J\x1b[H"); clearIndex > success {
+		t.Fatalf("final success screen was cleared immediately:\n%s", text)
+	}
+}

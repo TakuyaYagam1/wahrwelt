@@ -269,6 +269,7 @@ func activate(ctx context.Context, runner run.CommandRunner, result string) erro
 	if err := runner.Command(ctx, "nix-env", "--profile", "/nix/var/nix/profiles/system", "--set", result); err != nil {
 		return fmt.Errorf("configuration saved, but system profile update failed; backup is retained: %w", err)
 	}
+	run.HoldSuccess(runner)
 	if err := runner.Command(ctx, filepath.Join(result, "bin/switch-to-configuration"), "switch"); err != nil {
 		return fmt.Errorf("configuration saved, but activation failed; previous system generation and configuration backup are retained: %w", err)
 	}

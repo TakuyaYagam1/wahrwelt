@@ -239,3 +239,19 @@ func TestSudoAuthenticatesBeforeInteractiveProgress(t *testing.T) {
 		t.Fatalf("sudo prompt was not visible before progress UI: %q", stderr.String())
 	}
 }
+
+func TestCommandHoldsSuccessfulProgressScreen(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	runner := New(false)
+	runner.Stdout = &stdout
+	runner.Stderr = &stderr
+	runner.forceInteractive = true
+	runner.SetHoldSuccess(true)
+
+	if err := runner.Command(context.Background(), "sh", "-c", "printf 'these 1 derivation will be built\n'; printf 'building /nix/store/example.drv\n'"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stdout.String(), "\x1b[32mRebuild successful\x1b[0m") {
+		t.Fatalf("successful progress screen was not rendered:\n%s", stdout.String())
+	}
+}
