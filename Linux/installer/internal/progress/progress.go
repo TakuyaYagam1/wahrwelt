@@ -207,7 +207,7 @@ func (d *Display) FinishSuccessAndWait() {
 
 	d.mu.Lock()
 	d.renderLocked(time.Since(d.started))
-	_, _ = fmt.Fprint(d.out, "\x1b[32mRebuild successful\x1b[0m\nPress Enter to close...\n\x1b[?25h")
+	_, _ = fmt.Fprintf(d.out, "\x1b[32m%s\x1b[0m\nPress Enter to close...\n\x1b[?25h", successLabel(d.command))
 	d.mu.Unlock()
 
 	if !term.IsTerminal(os.Stdin.Fd()) {
@@ -230,4 +230,21 @@ func formatDuration(value time.Duration) string {
 		return fmt.Sprintf("%dm%02ds", minutes, seconds)
 	}
 	return fmt.Sprintf("%ds", seconds)
+}
+func successLabel(command string) string {
+	lower := strings.ToLower(command)
+	switch {
+	case strings.Contains(lower, "nix-collect-garbage"),
+		strings.Contains(lower, "nix-store"),
+		strings.Contains(lower, "wahrwelt gc"):
+		return "Cleanup successful"
+	case strings.Contains(lower, "nixos-rebuild"),
+		strings.Contains(lower, "switch-to-configuration"),
+		strings.Contains(lower, "nix build"),
+		strings.Contains(lower, "wahrwelt update"),
+		strings.Contains(lower, "wahrwelt apply"):
+		return "Rebuild successful"
+	default:
+		return "Operation successful"
+	}
 }

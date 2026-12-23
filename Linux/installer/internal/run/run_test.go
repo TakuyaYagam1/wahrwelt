@@ -241,7 +241,7 @@ func TestSudoAuthenticatesBeforeInteractiveProgress(t *testing.T) {
 	if !strings.Contains(stderr.String(), "Password:") {
 		t.Fatalf("sudo prompt was not visible before progress UI: %q", stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "\x1b[32mRebuild successful\x1b[0m") {
+	if !strings.Contains(stdout.String(), "\x1b[32mOperation successful\x1b[0m") {
 		t.Fatalf("sudo authentication consumed the final success hold:\n%s", stdout.String())
 	}
 }
@@ -257,7 +257,7 @@ func TestCommandHoldsSuccessfulProgressScreen(t *testing.T) {
 	if err := runner.Command(context.Background(), "sh", "-c", "printf 'these 1 derivation will be built\n'; printf 'building /nix/store/example.drv\n'"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(stdout.String(), "\x1b[32mRebuild successful\x1b[0m") {
+	if !strings.Contains(stdout.String(), "\x1b[32mOperation successful\x1b[0m") {
 		t.Fatalf("successful progress screen was not rendered:\n%s", stdout.String())
 	}
 }

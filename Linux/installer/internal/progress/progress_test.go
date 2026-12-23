@@ -120,3 +120,17 @@ func TestDisplaySuccessLeavesFinalFrameVisible(t *testing.T) {
 		t.Fatalf("final success screen was cleared immediately:\n%s", text)
 	}
 }
+func TestDisplayCleanupUsesCleanupSuccessLabel(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.Start("$ sudo nix-store --optimise")
+	d.FinishSuccessAndWait()
+
+	text := out.String()
+	if !strings.Contains(text, "\x1b[32mCleanup successful\x1b[0m") {
+		t.Fatalf("cleanup success label is wrong:\n%s", text)
+	}
+	if strings.Contains(text, "Rebuild successful") {
+		t.Fatalf("cleanup was mislabeled as a rebuild:\n%s", text)
+	}
+}
