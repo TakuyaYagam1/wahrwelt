@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/TakuyaYagam1/wahrwelt/Linux/installer/internal/progress"
 	"github.com/charmbracelet/x/term"
@@ -214,6 +215,7 @@ func (w nomPipeWriter) Write(p []byte) (int, error) {
 }
 
 func (r Runner) commandWithNom(ctx context.Context, name string, args []string, route nomRoute, stdout, stderr io.Writer, display *progress.Display) error {
+	started := time.Now()
 	nomPath, err := nomExecutable()
 	if err != nil {
 		if display != nil {
@@ -240,7 +242,7 @@ func (r Runner) commandWithNom(ctx context.Context, name string, args []string, 
 			clearNomScreen(stdout)
 			return fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 		}
-		r.finishNomSuccess(stdout, name, args)
+		r.finishNomSuccess(stdout, name, args, time.Since(started))
 		return nil
 	case nomRouteRebuild:
 		return r.commandWithNomRebuild(ctx, name, args, nomPath, stdout, stderr, display)
@@ -253,6 +255,7 @@ func (r Runner) commandWithNom(ctx context.Context, name string, args []string, 
 }
 
 func (r Runner) commandWithNomRebuild(ctx context.Context, name string, args []string, nomPath string, stdout, stderr io.Writer, display *progress.Display) error {
+	started := time.Now()
 	var stdoutBuf, stderrBuf bytes.Buffer
 	nomInput, nomInputWriter, err := os.Pipe()
 	if err != nil {
@@ -307,7 +310,7 @@ func (r Runner) commandWithNomRebuild(ctx context.Context, name string, args []s
 		clearNomScreen(stdout)
 		return fmt.Errorf("nom renderer failed: %w%s", nomErr, formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 	}
-	r.finishNomSuccess(stdout, name, args)
+	r.finishNomSuccess(stdout, name, args, time.Since(started))
 	return nil
 }
 
@@ -315,12 +318,12 @@ func clearNomScreen(out io.Writer) {
 	_, _ = fmt.Fprint(out, "\x1b[?25h\x1b[2J\x1b[H")
 }
 
-func (r Runner) finishNomSuccess(out io.Writer, name string, args []string) {
+func (r Runner) finishNomSuccess(out io.Writer, name string, args []string, elapsed time.Duration) {
 	if !r.consumeHoldSuccess() {
 		return
 	}
 	display := progress.New(out)
-	display.Start(r.commandLog(name, args))
+	display.StartWithElapsed(r.commandLog(name, args), elapsed)
 	display.FinishSuccessAndWait()
 }
 

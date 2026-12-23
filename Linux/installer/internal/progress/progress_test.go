@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDisplayRendersExactLogoAndLiveFrame(t *testing.T) {
@@ -42,6 +43,17 @@ func TestDisplaySuccessLeavesFinalFrameVisible(t *testing.T) {
 	success := strings.LastIndex(text, "\x1b[32mRebuild successful\x1b[0m")
 	if clearIndex := strings.LastIndex(text, "\x1b[2J\x1b[H"); clearIndex > success {
 		t.Fatalf("final success screen was cleared immediately:\n%s", text)
+	}
+}
+
+func TestDisplayNomSuccessPreservesElapsedTime(t *testing.T) {
+	var out bytes.Buffer
+	d := New(&out)
+	d.StartWithElapsed("$ nix build", 28*time.Second)
+	d.FinishSuccessAndWait()
+
+	if !strings.Contains(out.String(), "elapsed: 28s") {
+		t.Fatalf("nom final screen reset elapsed time:\n%s", out.String())
 	}
 }
 

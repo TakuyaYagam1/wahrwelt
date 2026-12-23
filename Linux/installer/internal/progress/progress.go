@@ -39,6 +39,10 @@ func New(out io.Writer) *Display {
 }
 
 func (d *Display) Start(command string) {
+	d.StartWithElapsed(command, 0)
+}
+
+func (d *Display) StartWithElapsed(command string, elapsed time.Duration) {
 	if d == nil || d.out == nil {
 		return
 	}
@@ -47,7 +51,7 @@ func (d *Display) Start(command string) {
 	if d.running {
 		return
 	}
-	d.started = time.Now()
+	d.started = time.Now().Add(-elapsed)
 	d.command = command
 	d.phase = "starting"
 	d.frame = 0
