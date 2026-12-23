@@ -198,6 +198,11 @@ func (d *Display) renderLocked(elapsed time.Duration) {
 	}
 	spinner := spinnerFrames[d.frame%len(spinnerFrames)]
 	d.frame++
+	if isCleanupCommand(d.command) {
+		_, _ = fmt.Fprintf(d.out, "\x1b[H\x1b[2J%s\n\n[%s] phase: %s\ncommand: %s\noperation: cleanup\nelapsed: %s\n",
+			logo, spinner, d.phase, d.command, formatDuration(elapsed))
+		return
+	}
 	_, _ = fmt.Fprintf(d.out, "\x1b[H\x1b[2J%s\n\n[%s] phase: %s\ncommand: %s\nbuilds observed: %d\ndownloads: %d\nelapsed: %s",
 		logo, spinner, d.phase, d.command, d.derivations, d.downloads, formatDuration(elapsed))
 	if d.totalDerivations > 0 {
@@ -235,6 +240,11 @@ func (d *Display) recordLocked() {
 }
 
 func (d *Display) renderFinalLocked(stats Stats) {
+	if isCleanupCommand(d.command) {
+		_, _ = fmt.Fprintf(d.out, "\x1b[H\x1b[2J%s\n\n[done] phase: completed\ncommand: %s\noperation: cleanup\nelapsed: %s\n",
+			logo, d.command, formatDuration(stats.Elapsed))
+		return
+	}
 	_, _ = fmt.Fprintf(d.out, "\x1b[H\x1b[2J%s\n\n[done] phase: completed\ncommand: %s\nbuilds observed: %d",
 		logo, d.command, stats.BuildsObserved)
 	if stats.TotalDerivations > 0 {
@@ -310,13 +320,19 @@ func formatDuration(value time.Duration) string {
 	}
 	return fmt.Sprintf("%ds", seconds)
 }
+func isCleanupCommand(command string) bool {
+	lower := strings.ToLower(command)
+	return strings.Contains(lower, "nix-collect-garbage") ||
+		strings.Contains(lower, "nix-store") ||
+		strings.Contains(lower, "wahrwelt gc")
+}
+
 func successLabel(command string) string {
+	if isCleanupCommand(command) {
+		return "Cleanup successful"
+	}
 	lower := strings.ToLower(command)
 	switch {
-	case strings.Contains(lower, "nix-collect-garbage"),
-		strings.Contains(lower, "nix-store"),
-		strings.Contains(lower, "wahrwelt gc"):
-		return "Cleanup successful"
 	case strings.Contains(lower, "nixos-rebuild"),
 		strings.Contains(lower, "switch-to-configuration"),
 		strings.Contains(lower, "nix build"),
