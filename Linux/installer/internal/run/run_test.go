@@ -3,7 +3,9 @@ package run
 import (
 	"bytes"
 	"context"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -217,5 +219,23 @@ func TestCommandFailurePreservesCompleteOutput(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("expected complete failure output to contain %q, got:\n%s", want, err)
 		}
+	}
+}
+func TestSudoAuthenticatesBeforeInteractiveProgress(t *testing.T) {
+	dir := t.TempDir()
+	sudo := filepath.Join(dir, "sudo")
+	if err := os.WriteFile(sudo, []byte("#!/bin/sh\nif [ \"$1\" = \"-v\" ]; then printf 'Password: ' >&2; exit 0; fi\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+
+	var stdout, stderr bytes.Buffer
+	if err := (Runner{Stdout: &stdout, Stderr: &stderr, forceInteractive: true}).Command(
+		context.Background(), "sudo", "true",
+	); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stderr.String(), "Password:") {
+		t.Fatalf("sudo prompt was not visible before progress UI: %q", stderr.String())
 	}
 }

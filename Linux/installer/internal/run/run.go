@@ -43,8 +43,24 @@ func New(dryRun bool) Runner {
 func (r Runner) IsDryRun() bool {
 	return r.DryRun
 }
+func (r Runner) authenticateSudo(ctx context.Context) error {
+	auth := r
+	auth.Plain = true
+	return auth.Command(ctx, "sudo", "-v")
+}
+
+func isSudoValidate(name string, args []string) bool {
+	return name == "sudo" && len(args) == 1 && args[0] == "-v"
+}
 
 func (r Runner) Command(ctx context.Context, name string, args ...string) error {
+	if isSudoValidate(name, args) {
+		r.Plain = true
+	} else if !r.DryRun && name == "sudo" && r.interactiveProgressEnabled() {
+		if err := r.authenticateSudo(ctx); err != nil {
+			return fmt.Errorf("authenticate sudo: %w", err)
+		}
+	}
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	stderr := writerOrDefault(r.Stderr, os.Stderr)
 	commandLog := r.commandLog(name, args)
@@ -269,17 +285,19 @@ func (w progressObserver) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display {
+func (r Runner) interactiveProgressEnabled() bool {
 	if r.DryRun || r.Plain {
-		return nil
+		return false
 	}
 	if r.forceInteractive {
-		display := progress.New(stdout)
-		display.Start(command)
-		return display
+		return true
 	}
-	file, ok := stdout.(*os.File)
-	if !ok || !term.IsTerminal(file.Fd()) {
+	file, ok := r.Stdout.(*os.File)
+	return ok && term.IsTerminal(file.Fd())
+}
+
+func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display {
+	if !r.interactiveProgressEnabled() {
 		return nil
 	}
 	display := progress.New(stdout)
