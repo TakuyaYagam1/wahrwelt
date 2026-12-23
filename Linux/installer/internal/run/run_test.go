@@ -316,6 +316,27 @@ func TestNixBuildUsesNomDropInAndPreservesExitStatus(t *testing.T) {
 	}
 }
 
+func TestNomRouteDoesNotStartLegacyProgressDisplay(t *testing.T) {
+	dir := t.TempDir()
+	nom := filepath.Join(dir, "nom")
+	if err := os.WriteFile(nom, []byte("#!/bin/sh\nprintf 'nom output\n'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+
+	var stdout, stderr bytes.Buffer
+	runner := Runner{Stdout: &stdout, Stderr: &stderr, forceInteractive: true}
+	if err := runner.Command(context.Background(), "nix", "build", ".#wahrwelt"); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(stdout.String(), "phase: starting") {
+		t.Fatalf("legacy Wahrwelt progress renderer competed with nom:\n%s", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), "nom output") {
+		t.Fatalf("nom output was not forwarded:\n%s", stdout.String())
+	}
+}
+
 func TestOutputNixBuildUsesNomDropIn(t *testing.T) {
 	dir := t.TempDir()
 	argsPath := filepath.Join(dir, "args")

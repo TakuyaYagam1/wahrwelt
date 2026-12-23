@@ -115,11 +115,14 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	stderr := writerOrDefault(r.Stderr, os.Stderr)
 	commandLog := r.commandLog(name, args)
-	display := r.startDisplay(stdout, commandLog)
-	if display == nil {
-		if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
-			return fmt.Errorf("write command log: %w", err)
-		}
+	route := classifyNomCommand(name, args)
+	nomInteractive := route != nomRouteNone && r.interactiveProgressEnabled()
+	var display *progress.Display
+	if !nomInteractive {
+		display = r.startDisplay(stdout, commandLog)
+	}
+	if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
+		return fmt.Errorf("write command log: %w", err)
 	}
 	if r.DryRun {
 		if display != nil {
@@ -127,8 +130,8 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 		}
 		return nil
 	}
-	if route := classifyNomCommand(name, args); route != nomRouteNone && r.interactiveProgressEnabled() {
-		return r.commandWithNom(ctx, name, args, route, stdout, stderr, display)
+	if nomInteractive {
+		return r.commandWithNom(ctx, name, args, route, stdout, stderr, nil)
 	}
 
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
@@ -233,16 +236,11 @@ func (r Runner) commandWithNom(ctx context.Context, name string, args []string, 
 			return fmt.Errorf("start nom renderer: %w", err)
 		}
 		err = cmd.Wait()
-		if display != nil {
-			if err == nil && r.consumeHoldSuccess() {
-				display.FinishSuccessAndWait()
-			} else {
-				display.Stop(err)
-			}
-		}
 		if err != nil {
+			clearNomScreen(stdout)
 			return fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 		}
+		r.finishNomSuccess(stdout, name, args)
 		return nil
 	case nomRouteRebuild:
 		return r.commandWithNomRebuild(ctx, name, args, nomPath, stdout, stderr, display)
@@ -298,6 +296,7 @@ func (r Runner) commandWithNomRebuild(ctx context.Context, name string, args []s
 		}
 	}
 	if childErr != nil {
+		clearNomScreen(stdout)
 		failure := fmt.Errorf("%s failed: %w%s", name, commandError(ctx, childErr), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 		if nomErr != nil {
 			return fmt.Errorf("%w (nom renderer: %w)", failure, nomErr)
@@ -305,19 +304,36 @@ func (r Runner) commandWithNomRebuild(ctx context.Context, name string, args []s
 		return failure
 	}
 	if nomErr != nil {
+		clearNomScreen(stdout)
 		return fmt.Errorf("nom renderer failed: %w%s", nomErr, formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
 	}
+	r.finishNomSuccess(stdout, name, args)
 	return nil
+}
+
+func clearNomScreen(out io.Writer) {
+	_, _ = fmt.Fprint(out, "\x1b[?25h\x1b[2J\x1b[H")
+}
+
+func (r Runner) finishNomSuccess(out io.Writer, name string, args []string) {
+	if !r.consumeHoldSuccess() {
+		return
+	}
+	display := progress.New(out)
+	display.Start(r.commandLog(name, args))
+	display.FinishSuccessAndWait()
 }
 
 func (r Runner) Output(ctx context.Context, name string, args ...string) (string, error) {
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	commandLog := r.commandLog(name, args)
-	display := r.startDisplay(stdout, commandLog)
-	if display == nil {
-		if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
-			return "", fmt.Errorf("write command log: %w", err)
-		}
+	nomInteractive := classifyNomCommand(name, args) == nomRouteBuild && r.interactiveProgressEnabled()
+	var display *progress.Display
+	if !nomInteractive {
+		display = r.startDisplay(stdout, commandLog)
+	}
+	if _, err := fmt.Fprintln(stdout, commandLog); err != nil {
+		return "", fmt.Errorf("write command log: %w", err)
 	}
 	if r.DryRun {
 		if display != nil {
@@ -325,8 +341,8 @@ func (r Runner) Output(ctx context.Context, name string, args ...string) (string
 		}
 		return "", nil
 	}
-	if classifyNomCommand(name, args) == nomRouteBuild && r.interactiveProgressEnabled() {
-		return r.outputWithNomBuild(ctx, name, args, stdout, display)
+	if nomInteractive {
+		return r.outputWithNomBuild(ctx, name, args, stdout, nil)
 	}
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
 	var out, stderrBuf bytes.Buffer
