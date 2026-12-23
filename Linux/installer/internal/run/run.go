@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 
@@ -45,8 +46,14 @@ type Runner struct {
 	Stderr           io.Writer
 	Redact           func(string) string
 	holdSuccess      *bool
-	aggregator       *progress.Aggregator
 }
+type nomRoute uint8
+
+const (
+	nomRouteNone nomRoute = iota
+	nomRouteBuild
+	nomRouteRebuild
+)
 
 func New(dryRun bool) Runner {
 	holdSuccess := false
@@ -55,7 +62,6 @@ func New(dryRun bool) Runner {
 		Stdout:      os.Stdout,
 		Stderr:      os.Stderr,
 		holdSuccess: &holdSuccess,
-		aggregator:  progress.NewAggregator(),
 	}
 }
 
@@ -121,11 +127,15 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 		}
 		return nil
 	}
+	if route := classifyNomCommand(name, args); route != nomRouteNone && r.interactiveProgressEnabled() {
+		return r.commandWithNom(ctx, name, args, route, stdout, stderr, display)
+	}
+
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
 	var stdoutBuf, stderrBuf bytes.Buffer
 	if display != nil {
-		cmd.Stdout = io.MultiWriter(&stdoutBuf, progressObserver{display: display})
-		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+		cmd.Stdout = &stdoutBuf
+		cmd.Stderr = &stderrBuf
 	} else {
 		cmd.Stdout = io.MultiWriter(stdout, &stdoutBuf)
 		cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
@@ -147,6 +157,154 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 	return nil
 }
 
+func classifyNomCommand(name string, args []string) nomRoute {
+	switch filepath.Base(name) {
+	case "nix":
+		for _, arg := range args {
+			if arg == "build" {
+				return nomRouteBuild
+			}
+		}
+	case "nixos-rebuild":
+		return nomRouteRebuild
+	case "sudo":
+		if len(args) > 0 && filepath.Base(args[0]) == "nixos-rebuild" {
+			return nomRouteRebuild
+		}
+	}
+	return nomRouteNone
+}
+
+func nomBuildArgs(args []string) []string {
+	for index, arg := range args {
+		if arg == "build" {
+			result := make([]string, 0, len(args))
+			result = append(result, "build")
+			result = append(result, args[:index]...)
+			result = append(result, args[index+1:]...)
+			return result
+		}
+	}
+	return append([]string{"build"}, args...)
+}
+
+func nomExecutable() (string, error) {
+	path, err := exec.LookPath("nom")
+	if err != nil {
+		return "", fmt.Errorf("nom unavailable: install nix-output-monitor: %w", err)
+	}
+	return path, nil
+}
+
+type nomPipeWriter struct {
+	writer io.Writer
+}
+
+func (w nomPipeWriter) Write(p []byte) (int, error) {
+	_, _ = w.writer.Write(p)
+	return len(p), nil
+}
+
+func (r Runner) commandWithNom(ctx context.Context, name string, args []string, route nomRoute, stdout, stderr io.Writer, display *progress.Display) error {
+	nomPath, err := nomExecutable()
+	if err != nil {
+		if display != nil {
+			display.Stop(err)
+		}
+		return err
+	}
+
+	var stdoutBuf, stderrBuf bytes.Buffer
+	switch route {
+	case nomRouteBuild:
+		cmd := exec.CommandContext(ctx, nomPath, nomBuildArgs(args)...)
+		cmd.Stdout = io.MultiWriter(stdout, &stdoutBuf)
+		cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
+		cmd.Stdin = os.Stdin
+		if err = cmd.Start(); err != nil {
+			if display != nil {
+				display.Stop(err)
+			}
+			return fmt.Errorf("start nom renderer: %w", err)
+		}
+		err = cmd.Wait()
+		if display != nil {
+			if err == nil && r.consumeHoldSuccess() {
+				display.FinishSuccessAndWait()
+			} else {
+				display.Stop(err)
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
+		}
+		return nil
+	case nomRouteRebuild:
+		return r.commandWithNomRebuild(ctx, name, args, nomPath, stdout, stderr, display)
+	default:
+		if display != nil {
+			display.Stop(nil)
+		}
+		return fmt.Errorf("unsupported nom route %d", route)
+	}
+}
+
+func (r Runner) commandWithNomRebuild(ctx context.Context, name string, args []string, nomPath string, stdout, stderr io.Writer, display *progress.Display) error {
+	var stdoutBuf, stderrBuf bytes.Buffer
+	nomInput, nomInputWriter, err := os.Pipe()
+	if err != nil {
+		if display != nil {
+			display.Stop(err)
+		}
+		return fmt.Errorf("create nom input pipe: %w", err)
+	}
+	nom := exec.CommandContext(ctx, nomPath)
+	nom.Stdin = nomInput
+	nom.Stdout = stdout
+	nom.Stderr = stderr
+	if err := nom.Start(); err != nil {
+		_ = nomInput.Close()
+		_ = nomInputWriter.Close()
+		if display != nil {
+			display.Stop(err)
+		}
+		return fmt.Errorf("start nom renderer: %w", err)
+	}
+
+	child := exec.CommandContext(ctx, resolveCommandName(name), args...)
+	child.Stdin = os.Stdin
+	nomWriter := nomPipeWriter{writer: nomInputWriter}
+	child.Stdout = io.MultiWriter(nomWriter, &stdoutBuf)
+	child.Stderr = io.MultiWriter(nomWriter, &stderrBuf)
+	childErr := child.Run()
+	_ = nomInputWriter.Close()
+	nomErr := nom.Wait()
+	_ = nomInput.Close()
+
+	if display != nil {
+		if childErr == nil && nomErr == nil && r.consumeHoldSuccess() {
+			display.FinishSuccessAndWait()
+		} else {
+			displayErr := childErr
+			if displayErr == nil {
+				displayErr = nomErr
+			}
+			display.Stop(displayErr)
+		}
+	}
+	if childErr != nil {
+		failure := fmt.Errorf("%s failed: %w%s", name, commandError(ctx, childErr), formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
+		if nomErr != nil {
+			return fmt.Errorf("%w (nom renderer: %w)", failure, nomErr)
+		}
+		return failure
+	}
+	if nomErr != nil {
+		return fmt.Errorf("nom renderer failed: %w%s", nomErr, formatCommandFailureOutput(stdoutBuf.String(), stderrBuf.String()))
+	}
+	return nil
+}
+
 func (r Runner) Output(ctx context.Context, name string, args ...string) (string, error) {
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	commandLog := r.commandLog(name, args)
@@ -162,19 +320,47 @@ func (r Runner) Output(ctx context.Context, name string, args ...string) (string
 		}
 		return "", nil
 	}
+	if classifyNomCommand(name, args) == nomRouteBuild && r.interactiveProgressEnabled() {
+		return r.outputWithNomBuild(ctx, name, args, stdout, display)
+	}
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
 	var out, stderrBuf bytes.Buffer
+	cmd.Stdout = &out
 	if display != nil {
-		cmd.Stdout = io.MultiWriter(&out, progressObserver{display: display})
-	} else {
-		cmd.Stdout = &out
-	}
-	if display != nil {
-		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+		cmd.Stderr = &stderrBuf
 	} else {
 		cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
 	}
 	err := cmd.Run()
+	if display != nil {
+		display.Stop(err)
+	}
+	if err != nil {
+		return "", fmt.Errorf("%s failed: %w%s", name, commandError(ctx, err), formatCommandFailureOutput(out.String(), stderrBuf.String()))
+	}
+	return strings.TrimSpace(out.String()), nil
+}
+
+func (r Runner) outputWithNomBuild(ctx context.Context, name string, args []string, stdout io.Writer, display *progress.Display) (string, error) {
+	nomPath, err := nomExecutable()
+	if err != nil {
+		if display != nil {
+			display.Stop(err)
+		}
+		return "", err
+	}
+	var out, stderrBuf bytes.Buffer
+	cmd := exec.CommandContext(ctx, nomPath, nomBuildArgs(args)...)
+	cmd.Stdout = &out
+	cmd.Stderr = io.MultiWriter(stdout, &stderrBuf)
+	cmd.Stdin = os.Stdin
+	if err := cmd.Start(); err != nil {
+		if display != nil {
+			display.Stop(err)
+		}
+		return "", fmt.Errorf("start nom renderer: %w", err)
+	}
+	err = cmd.Wait()
 	if display != nil {
 		display.Stop(err)
 	}
@@ -216,13 +402,9 @@ func (r Runner) OutputInPinnedDirectory(ctx context.Context, directory *os.File,
 	// ExtraFiles is invalid because chdir precedes the child FD remap.
 	cmd.Dir = fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), directory.Fd())
 	var out, stderrBuf bytes.Buffer
+	cmd.Stdout = &out
 	if display != nil {
-		cmd.Stdout = io.MultiWriter(&out, progressObserver{display: display})
-	} else {
-		cmd.Stdout = &out
-	}
-	if display != nil {
-		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
+		cmd.Stderr = &stderrBuf
 	} else {
 		cmd.Stderr = io.MultiWriter(writerOrDefault(r.Stderr, os.Stderr), &stderrBuf)
 	}
@@ -327,15 +509,6 @@ func formatCommandFailureOutput(stdout, stderr string) string {
 	}
 }
 
-type progressObserver struct {
-	display *progress.Display
-}
-
-func (w progressObserver) Write(p []byte) (int, error) {
-	w.display.Observe(p)
-	return len(p), nil
-}
-
 func (r Runner) interactiveProgressEnabled() bool {
 	if r.DryRun || r.Plain {
 		return false
@@ -351,7 +524,7 @@ func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display
 	if !r.interactiveProgressEnabled() {
 		return nil
 	}
-	display := progress.NewWithAggregator(stdout, r.aggregator)
+	display := progress.New(stdout)
 	display.Start(command)
 	return display
 }

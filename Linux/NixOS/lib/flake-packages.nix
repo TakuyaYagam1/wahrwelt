@@ -71,6 +71,7 @@ let
               mkpasswd
               nix
               nixos-rebuild
+              nix-output-monitor
               git
               curl
               jq
