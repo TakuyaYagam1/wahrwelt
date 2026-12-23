@@ -47,6 +47,7 @@ type Runner struct {
 	Stderr           io.Writer
 	Redact           func(string) string
 	holdSuccess      *bool
+	logStore         *progress.LogStore
 }
 type nomRoute uint8
 
@@ -63,6 +64,7 @@ func New(dryRun bool) Runner {
 		Stdout:      os.Stdout,
 		Stderr:      os.Stderr,
 		holdSuccess: &holdSuccess,
+		logStore:    progress.NewLogStore(),
 	}
 }
 
@@ -138,8 +140,8 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 	cmd := exec.CommandContext(ctx, resolveCommandName(name), args...)
 	var stdoutBuf, stderrBuf bytes.Buffer
 	if display != nil {
-		cmd.Stdout = &stdoutBuf
-		cmd.Stderr = &stderrBuf
+		cmd.Stdout = io.MultiWriter(&stdoutBuf, progressObserver{display: display})
+		cmd.Stderr = io.MultiWriter(&stderrBuf, progressObserver{display: display})
 	} else {
 		cmd.Stdout = io.MultiWriter(stdout, &stdoutBuf)
 		cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
@@ -533,6 +535,15 @@ func formatCommandFailureOutput(stdout, stderr string) string {
 	}
 }
 
+type progressObserver struct {
+	display *progress.Display
+}
+
+func (w progressObserver) Write(p []byte) (int, error) {
+	w.display.Observe(p)
+	return len(p), nil
+}
+
 func (r Runner) interactiveProgressEnabled() bool {
 	if r.DryRun || r.Plain {
 		return false
@@ -548,7 +559,7 @@ func (r Runner) startDisplay(stdout io.Writer, command string) *progress.Display
 	if !r.interactiveProgressEnabled() {
 		return nil
 	}
-	display := progress.New(stdout)
+	display := progress.NewWithLogStore(stdout, r.logStore)
 	display.Start(command)
 	return display
 }

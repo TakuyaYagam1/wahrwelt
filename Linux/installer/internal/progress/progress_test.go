@@ -61,14 +61,17 @@ func TestDisplayCleanupHidesBuildMetrics(t *testing.T) {
 	var out bytes.Buffer
 	d := New(&out)
 	d.Start("$ sudo nix-store --optimise")
+	d.Observe([]byte("deleted /nix/store/example\noptimised 12 paths\n3 paths deleted, 1.50 MiB freed\n"))
 	d.FinishSuccessAndWait()
 
 	text := out.String()
 	if strings.Contains(text, "builds observed") || strings.Contains(text, "downloads:") {
 		t.Fatalf("cleanup UI showed rebuild-only metrics:\n%s", text)
 	}
-	if !strings.Contains(text, "operation: cleanup") {
-		t.Fatalf("cleanup UI omitted operation label:\n%s", text)
+	for _, want := range []string{"operation: cleanup", "logs:", "deleted /nix/store/example", "optimised 12 paths", "deleted: 3", "reclaimed: 1.50 MiB", "●"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("cleanup UI missing %q:\n%s", want, text)
+		}
 	}
 	if !strings.Contains(text, "\x1b[32mCleanup successful\x1b[0m") {
 		t.Fatalf("cleanup success label is wrong:\n%s", text)
