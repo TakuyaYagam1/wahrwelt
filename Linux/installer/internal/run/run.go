@@ -171,6 +171,11 @@ func classifyNomCommand(name string, args []string) nomRoute {
 		if len(args) > 0 && filepath.Base(args[0]) == "nixos-rebuild" {
 			return nomRouteRebuild
 		}
+		for index, arg := range args {
+			if filepath.Base(arg) == "wahrwelt" && index+1 < len(args) && args[index+1] == "update" {
+				return nomRouteRebuild
+			}
+		}
 	}
 	return nomRouteNone
 }

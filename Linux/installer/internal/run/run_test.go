@@ -272,6 +272,7 @@ func TestClassifyNomCommand(t *testing.T) {
 		{name: "nix", args: []string{"build", ".#wahrwelt"}, want: nomRouteBuild},
 		{name: "nixos-rebuild", args: []string{"switch", "--flake", "path:/etc/nixos#host"}, want: nomRouteRebuild},
 		{name: "sudo", args: []string{"nixos-rebuild", "switch", "--flake", "path:/etc/nixos#host"}, want: nomRouteRebuild},
+		{name: "sudo", args: []string{"--preserve-env=SSH_AUTH_SOCK", "--", "/nix/store/example-wahrwelt/bin/wahrwelt", "update", "--dest", "/etc/nixos"}, want: nomRouteRebuild},
 		{name: "nix", args: []string{"flake", "metadata", "."}, want: nomRouteNone},
 		{name: "sudo", args: []string{"cp", "-a", "source", "dest"}, want: nomRouteNone},
 	}
