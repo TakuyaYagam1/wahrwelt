@@ -42,7 +42,7 @@ let
       "cmd/wahrwelt"
       "cmd/wahrwelt-fs-helper"
     ];
-    vendorHash = "sha256-TMbU19INm5VoyQUHXJLmwsregFt0PPev7SmsrayWF7U=";
+    vendorHash = "sha256-uhfLbNHGQOq/4nzZDqMuGULG5FhGp8OZUeSceVDvbfU=";
     nativeBuildInputs = [ flakePkgs.makeWrapper ];
     ldflags = [
       "-s"
