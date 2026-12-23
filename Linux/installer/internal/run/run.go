@@ -76,17 +76,28 @@ func (r Runner) authenticateSudo(ctx context.Context) error {
 	return auth.Command(ctx, "sudo", "-v")
 }
 
+func (r Runner) prepareCommand(ctx context.Context, name string, args []string) (Runner, error) {
+	if isSudoValidate(name, args) {
+		r.Plain = true
+		return r, nil
+	}
+	if !r.DryRun && name == "sudo" && r.interactiveProgressEnabled() {
+		if err := r.authenticateSudo(ctx); err != nil {
+			return r, fmt.Errorf("authenticate sudo: %w", err)
+		}
+	}
+	return r, nil
+}
+
 func isSudoValidate(name string, args []string) bool {
 	return name == "sudo" && len(args) == 1 && args[0] == "-v"
 }
 
 func (r Runner) Command(ctx context.Context, name string, args ...string) error {
-	if isSudoValidate(name, args) {
-		r.Plain = true
-	} else if !r.DryRun && name == "sudo" && r.interactiveProgressEnabled() {
-		if err := r.authenticateSudo(ctx); err != nil {
-			return fmt.Errorf("authenticate sudo: %w", err)
-		}
+	var err error
+	r, err = r.prepareCommand(ctx, name, args)
+	if err != nil {
+		return err
 	}
 	stdout := writerOrDefault(r.Stdout, os.Stdout)
 	stderr := writerOrDefault(r.Stderr, os.Stderr)
@@ -113,14 +124,14 @@ func (r Runner) Command(ctx context.Context, name string, args ...string) error 
 		cmd.Stderr = io.MultiWriter(stderr, &stderrBuf)
 	}
 	cmd.Stdin = os.Stdin
-	err := cmd.Run()
+	err = cmd.Run()
 	if display != nil {
 		if err == nil && r.consumeHoldSuccess() {
 			display.FinishSuccessAndWait()
 		} else {
 			display.Stop(err)
 		}
-	} else {
+	} else if !isSudoValidate(name, args) {
 		_ = r.consumeHoldSuccess()
 	}
 	if err != nil {

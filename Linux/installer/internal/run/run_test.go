@@ -230,13 +230,19 @@ func TestSudoAuthenticatesBeforeInteractiveProgress(t *testing.T) {
 	t.Setenv("PATH", dir)
 
 	var stdout, stderr bytes.Buffer
-	if err := (Runner{Stdout: &stdout, Stderr: &stderr, forceInteractive: true}).Command(
-		context.Background(), "sudo", "true",
-	); err != nil {
+	runner := New(false)
+	runner.Stdout = &stdout
+	runner.Stderr = &stderr
+	runner.forceInteractive = true
+	runner.SetHoldSuccess(true)
+	if err := runner.Command(context.Background(), "sudo", "true"); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(stderr.String(), "Password:") {
 		t.Fatalf("sudo prompt was not visible before progress UI: %q", stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "\x1b[32mRebuild successful\x1b[0m") {
+		t.Fatalf("sudo authentication consumed the final success hold:\n%s", stdout.String())
 	}
 }
 
