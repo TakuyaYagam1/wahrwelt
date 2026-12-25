@@ -46,8 +46,8 @@
     opencode-claude-auth
     opencode-desktop
     flutter
-    android-studio-full
-    android-tools
+    pkgs-stable.android-studio
+    pkgs-stable.android-tools
     scrcpy
     jython
   ];
