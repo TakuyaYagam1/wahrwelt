@@ -26,8 +26,23 @@ let
     conan
     vcpkg
   ];
+  # Sphinx reads the scorer from the build directory, not next to Doc/conf.py.
+  pythonWithDocs =
+    if pkgs.python3.version == "3.14.11" then
+      pkgs.python3
+      // {
+        doc = pkgs.python3.doc.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace Doc/conf.py \
+              --replace-fail '"tools/static/search_scorer.js"' \
+                'os.path.join(os.path.dirname(__file__), "tools/static/search_scorer.js")'
+          '';
+        });
+      }
+    else
+      pkgs.python3;
   pythonTools = with pkgs; [
-    python3
+    pythonWithDocs
     pipx
     uv
     ruff
