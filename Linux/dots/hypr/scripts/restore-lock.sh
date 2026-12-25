@@ -25,6 +25,9 @@ wait_for_profile() {
       noctalia)
         wahrwelt_noctalia_running && return 0
         ;;
+      meowrch)
+        wahrwelt_meowrch_running && return 0
+        ;;
       end4 | end4-pc)
         wahrwelt_end4_profile_running "$profile" && return 0
         ;;
@@ -44,7 +47,7 @@ case "$profile" in
   noctalia)
     wahrwelt_noctalia_action lock
     ;;
-  end4 | end4-pc)
+  meowrch | end4 | end4-pc)
     exec "$script_dir/lock-active.sh" "$profile"
     ;;
 esac

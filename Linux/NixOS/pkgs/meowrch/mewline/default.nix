@@ -36,7 +36,10 @@ python3Packages.buildPythonApplication rec {
     hash = "sha256-GJ9AUCO/RXIBIvYjJ2TypaU+twJQ8hSBlli5lgK756Y=";
   };
 
-  patches = [ ./patches/media-player.patch ];
+  patches = [
+    ./patches/media-player.patch
+    ./patches/keybinds.patch
+  ];
 
   nativeBuildInputs = [
     python3Packages.setuptools

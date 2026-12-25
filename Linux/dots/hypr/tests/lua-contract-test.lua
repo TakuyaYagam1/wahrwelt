@@ -635,4 +635,79 @@ assert_equal(#invalid.dofile_calls, 0, "invalid args must not load End4")
 assert_equal(#invalid.env_calls, 0, "invalid args must not mutate environment")
 assert_adapter_cleanup(invalid)
 
+local function shell_bindings(profile)
+	local keys, loaded = {}, {}
+	local env = {
+		hl = {
+			bind = function(chord, action, options)
+				assert_equal(keys[chord], nil, profile .. " duplicate " .. chord)
+				keys[chord] = { action = action, options = options or {} }
+			end,
+			unbind = function(chord)
+				keys[chord] = nil
+			end,
+			dsp = {
+				exec_cmd = function(command)
+					return command
+				end,
+				global = function(name)
+					return "global " .. name
+				end,
+			},
+		},
+	}
+	function env.require(name)
+		if not loaded[name] then
+			loaded[name] = load_module(source_root .. "/" .. name:gsub("%.", "/") .. ".lua", env) or true
+		end
+		return loaded[name]
+	end
+	env.require(profile .. ".launcher")
+	env.require(profile .. ".keybinds")
+	return keys
+end
+
+for _, profile in ipairs({ "caelestia", "noctalia", "meowrch" }) do
+	local keys = shell_bindings(profile)
+	assert_equal(keys["SUPER + SUPER_L"].options.release, true, profile .. " launcher on release")
+	assert_contains(keys["SUPER + SHIFT + A"].action, "antigravity-ide", profile .. " IDE")
+	assert_contains(keys["SUPER + SHIFT + V"].action, "app2unit -- code", profile .. " editor")
+	assert_contains(keys["SUPER + SHIFT + W"].action, "shell-selector.sh toggle", profile .. " selector")
+	for _, chord in ipairs({
+		"CTRL + ALT + Delete",
+		"SUPER + N",
+		"SUPER + K",
+		"SUPER + L",
+		"SUPER + ALT + L",
+		"CTRL + ALT + C",
+		"SUPER + V",
+		"SUPER + ALT + V",
+		"SUPER + Period",
+	}) do
+		assert(keys[chord], profile .. " missing " .. chord)
+	end
+	for _, chord in ipairs({
+		"CTRL + SUPER + Space",
+		"CTRL + SUPER + Equal",
+		"CTRL + SUPER + Minus",
+		"XF86AudioPlay",
+		"XF86AudioPause",
+		"XF86AudioNext",
+		"XF86AudioPrev",
+		"XF86AudioStop",
+		"XF86MonBrightnessUp",
+		"XF86MonBrightnessDown",
+	}) do
+		assert_equal(keys[chord].options.locked, true, profile .. " locked " .. chord)
+	end
+	assert_equal(keys["XF86AudioPlay"].action, keys["CTRL + SUPER + Space"].action, profile .. " play/pause")
+	assert_equal(keys["XF86AudioNext"].action, keys["CTRL + SUPER + Equal"].action, profile .. " next")
+	assert_equal(keys["XF86AudioPrev"].action, keys["CTRL + SUPER + Minus"].action, profile .. " previous")
+	if profile == "meowrch" then
+		assert_contains(keys["SUPER + SUPER_L"].action, "rofi -show drun", "Meowrch launcher")
+		assert_contains(keys["SUPER + V"].action, "dynamic-island-toggle clipboard", "Meowrch clipboard")
+		assert_contains(keys["SUPER + Period"].action, "dynamic-island-toggle emoji", "Meowrch emoji")
+	end
+end
+
 print("lua contract tests: ok")

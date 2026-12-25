@@ -1,0 +1,54 @@
+--- a/src/mewline/__main__.py
++++ b/src/mewline/__main__.py
+@@ -12,6 +12,7 @@
+ from mewline.config import change_hypr_config
+ from mewline.config import generate_default_config
+ from mewline.config import load_config
++from mewline.services import cache_notification_service
+ from mewline.utils.capture_output import start_output_capture
+ from mewline.utils.glib_debug import enable_all_glib_debug
+ from mewline.utils.setup_loguru import setup_loguru
+@@ -226,6 +227,16 @@
+         lambda: _get_active_island().close()
+     )
+ 
++    @Application.action("dynamic-island-toggle")
++    def toggle_island(widget: str) -> None:
++        island = _get_active_island()
++        if island.current_widget == widget:
++            island.close()
++        else:
++            island.open(widget)
++
++    Application.action("notifications-clear")(lambda: cache_notification_service.clear_all_notifications())
++
+     app = Application(cnst.APPLICATION_NAME, *widgets)
+ 
+     setproctitle.setproctitle(cnst.APPLICATION_NAME)
+--- a/src/mewline/widgets/dynamic_island/__init__.py
++++ b/src/mewline/widgets/dynamic_island/__init__.py
+@@ -66,5 +66,6 @@
+     def __init__(self, monitor: int | None = None):
++        self.monitor = monitor
+         self.hidden = False
+ 
+         # Stores the bspwm node ID that was focused just before DI stole input.
+         # Used by _restore_x11_focus() to return focus to the exact window,
+--- a/src/mewline/widgets/dynamic_island/power.py
++++ b/src/mewline/widgets/dynamic_island/power.py
+@@ -6,6 +6,7 @@
+ from loguru import logger
+ 
+ from mewline.config import cfg
++from mewline.constants import HYPRLAND_CONFIG_FOLDER
+ from mewline.utils.widget_utils import setup_cursor_hover
+ from mewline.utils.widget_utils import text_icon
+ from mewline.widgets.dynamic_island.base import BaseDiWidget
+@@ -105,6 +106,6 @@
+     def lock(self, *args):
+         logger.info("Locking screen...")
+-        GLib.spawn_command_line_async("swaylock")
++        GLib.spawn_async([str(HYPRLAND_CONFIG_FOLDER / "scripts/lock-active.sh"), "meowrch"])
+         self.close_menu()
+ 
+     def suspend(self, *args):

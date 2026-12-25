@@ -11,21 +11,15 @@ wahrwelt.bind_exec(v.kbLock, noctalia .. " lock")
 
 wahrwelt.bind_exec(v.kbRestoreLock, wahrwelt.hypr .. "/scripts/restore-lock.sh noctalia", { locked = true })
 
-wahrwelt.bind_exec("XF86MonBrightnessUp", noctalia .. " brightness-up", { locked = true })
-wahrwelt.bind_exec("XF86MonBrightnessDown", noctalia .. " brightness-down", { locked = true })
-
-wahrwelt.bind_exec("CTRL + SUPER + Space", noctalia .. " media toggle", { locked = true })
-wahrwelt.bind_exec("XF86AudioPlay", noctalia .. " media toggle", { locked = true })
-wahrwelt.bind_exec("XF86AudioPause", noctalia .. " media toggle", { locked = true })
-wahrwelt.bind_exec("CTRL + SUPER + Equal", noctalia .. " media next", { locked = true })
-wahrwelt.bind_exec("XF86AudioNext", noctalia .. " media next", { locked = true })
-wahrwelt.bind_exec("CTRL + SUPER + Minus", noctalia .. " media previous", { locked = true })
-wahrwelt.bind_exec("XF86AudioPrev", noctalia .. " media previous", { locked = true })
-wahrwelt.bind_exec("XF86AudioStop", noctalia .. " media stop", { locked = true })
-
-require("shell-common-keybinds")
-
-wahrwelt.bind_exec(v.kbRecord, wahrwelt.hypr .. "/scripts/record-toggle.sh")
+local common = require("shell-common-keybinds")
+common.bind_media(wahrwelt.bind_exec, {
+	brightness_up = noctalia .. " brightness-up",
+	brightness_down = noctalia .. " brightness-down",
+	toggle = noctalia .. " media toggle",
+	next = noctalia .. " media next",
+	previous = noctalia .. " media previous",
+	stop = noctalia .. " media stop",
+})
 
 wahrwelt.bind_exec("SUPER + V", noctalia .. " clipboard-toggle")
 wahrwelt.bind_exec("SUPER + ALT + V", noctalia .. " clipboard-toggle")

@@ -21,6 +21,28 @@ let
   fabricCli = packageSet.fabric-cli;
   meowrchTools = packageSet.meowrch-tools;
 
+  controlCenter = pkgs.writeShellApplication {
+    name = "meowrch-control-center";
+    runtimeInputs = [
+      pkgs.rofi
+      fabricCli
+      pkgs.pavucontrol
+    ];
+    text = ''
+      choice=$(printf '%s\n' Network Bluetooth Sound Wallpapers Themes |
+        rofi -dmenu -no-custom -p 'Meowrch') || exit 0
+      case "$choice" in
+        Network) widget=network ;;
+        Bluetooth) widget=bluetooth ;;
+        Sound) exec pavucontrol ;;
+        Wallpapers) widget=wallpapers ;;
+        Themes) widget=pawlette-themes ;;
+        *) exit 1 ;;
+      esac
+      exec fabric-cli invoke-action mewline dynamic-island-open "$widget"
+    '';
+  };
+
   mewlineConfig = pkgs.writeText "meowrch-mewline-config.json" (
     builtins.toJSON {
       theme = {
@@ -40,6 +62,8 @@ let
       grey: #6c7086;
       width: 600px;
       font: "JetBrainsMono Nerd Font 11";
+      background-color: transparent;
+      text-color: @fg-col;
     }
 
     window {
@@ -87,11 +111,16 @@ let
       background-color: @selected-col;
       text-color: @fg-col;
     }
+
+    element-text, element-icon {
+      background-color: inherit;
+      text-color: inherit;
+    }
   '';
 
   rofiConfig = ''
     configuration {
-      modi: "drun,run,filebrowser,emoji,calc";
+      modi: "drun,run,filebrowser";
       show-icons: true;
       icon-theme: "Papirus-Dark";
       matching: "fuzzy";
@@ -117,6 +146,7 @@ in
         fabricCli
         meowrchScripts
         meowrchTools
+        controlCenter
         pkgs.rofi
         pkgs.brightnessctl
         pkgs.pamixer
@@ -152,6 +182,7 @@ in
     };
 
     xdg.configFile = {
+      "meowrch/hyprlock.conf".source = "${pkgs.hyprlock}/share/hypr/hyprlock.conf";
       "rofi/config.rasi".text = rofiConfig;
       "rofi/themes/meowrch.rasi".text = rofiTheme;
       "rofi/selecting.rasi".text = ''

@@ -39,3 +39,19 @@ replace_exec(
 replace_exec("SUPER + C", "hyprpicker -a", { description = "Pick color" })
 
 replace_exec(v.kbRecord, wahrwelt.hypr .. "/scripts/record-toggle.sh", { description = "Toggle screen recording" })
+
+local function bind_media(bind, actions)
+	local locked = { locked = true }
+	bind("XF86MonBrightnessUp", actions.brightness_up, locked)
+	bind("XF86MonBrightnessDown", actions.brightness_down, locked)
+	bind("CTRL + SUPER + Space", actions.toggle, locked)
+	bind("XF86AudioPlay", actions.toggle, locked)
+	bind("XF86AudioPause", actions.toggle, locked)
+	bind("CTRL + SUPER + Equal", actions.next, locked)
+	bind("XF86AudioNext", actions.next, locked)
+	bind("CTRL + SUPER + Minus", actions.previous, locked)
+	bind("XF86AudioPrev", actions.previous, locked)
+	bind("XF86AudioStop", actions.stop, locked)
+end
+
+return { bind_media = bind_media }

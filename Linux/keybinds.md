@@ -1,16 +1,16 @@
 # Keybinds
 
-Hyprland-based NixOS configuration with three swappable QuickShell-based shell
-families. End4 has Official and pC variants, for four runtime profile IDs in
-total. Use `Super+Shift+W` to switch between them at runtime; Caelestia is the
-default.
+Hyprland offers four shell families: Caelestia, Noctalia, End4 and Meowrch.
+End4 has Official and pC variants, for five runtime profiles in total.
+Use `Super+Shift+W` to switch between them. Caelestia is the default.
 
 The configuration is layered with explicit Lua `require` calls. There is no
 legacy hyprlang source chain and no file auto-discovery. The canonical runtime loads
-`hyprland.keybinds`, then the writable runtime `shell-keybinds.lua` adapter:
+`hyprland.keybinds`, then the runtime `shell-launcher.lua` and `shell-keybinds.lua` adapters:
 
 - `caelestia` -> `require("caelestia.keybinds")`
 - `noctalia` -> `require("noctalia.keybinds")`
+- `meowrch` -> `require("meowrch.keybinds")`
 - `end4` and `end4-pc` ->
   `require("end4-adapter").load({ profile = ..., quickshell_config = ... })`
 
@@ -40,15 +40,15 @@ Source files in the repository:
 - `Linux/dots/hypr/hyprland/keybinds.lua` - base Hyprland keybinds
 - `Linux/dots/hypr/shell-common-keybinds.lua` - shared shell entrypoints
 - `Linux/dots/hypr/shell-workspace-keybinds.lua` - workspace group navigation
-- `Linux/dots/hypr/{caelestia,noctalia,end4}/keybinds.lua` - per-profile adapters
-- `Linux/dots/hypr/{caelestia,noctalia,end4}/launcher.lua` - profile launchers
+- `Linux/dots/hypr/{caelestia,noctalia,end4,meowrch}/keybinds.lua` - per-profile adapters
+- `Linux/dots/hypr/{caelestia,noctalia,end4,meowrch}/launcher.lua` - profile launchers
 
 ---
 
 ## Common (all shells)
 
-These bindings are registered by all four runtime profiles (`caelestia`,
-`noctalia`, `end4`, `end4-pc`). The base comes from
+These bindings are registered by all five runtime profiles (`caelestia`,
+`noctalia`, `end4`, `end4-pc`, `meowrch`). The base comes from
 `hyprland/keybinds.lua`; profile modules require `shell-common-keybinds.lua`
 and, where needed, `shell-workspace-keybinds.lua`.
 
@@ -71,10 +71,10 @@ hyprctl reload
 
 | Keys | Action |
 | --- | --- |
-| `Super+Shift+W` | Toggle the shell selector: Caelestia, Noctalia, or End4 with an Official/pC segmented choice |
+| `Super+Shift+W` | Toggle the shell selector: Noctalia, Caelestia, End4 (Official/pC), or Meowrch |
 
-An explicit choice uses a destination-aware honeycomb transition. Caelestia
-and Noctalia use `3 + 3 + 3` seconds with three full handoff ticks. End4
+An explicit choice uses a destination-aware honeycomb transition. Caelestia,
+Noctalia and Meowrch use `3 + 3 + 3` seconds with three full handoff ticks. End4
 Official and End4 pC use `3 + 5 + 3` seconds with five full handoff ticks. The
 tick interval starts only after the opaque cover is confirmed on every output.
 Login and Home Manager auto-start do not animate. An unconfirmed cover cancels
@@ -93,7 +93,7 @@ previous shell.
 | `Super+Shift+D` | DataGrip |
 | `Super+Shift+A` | Antigravity IDE (`antigravity-ide`) |
 | `Super+Shift+Q` | AmneziaVPN |
-| `Super+Shift, v2rayN` | v2rayN |
+| `Super+Shift+N` | v2rayN |
 | `Super+Shift+B` | Vesktop (Discord) |
 | `Super+Shift+I` | Spotify (toggle) |
 | `Super+Shift+T` | Telegram |
@@ -331,6 +331,34 @@ Noctalia v4 and v5 IPC commands.
 | `Super+V` | Noctalia clipboard launcher |
 | `Super+Alt+V` | Noctalia clipboard launcher (same; placeholder for delete) |
 | `Super+Period` | Noctalia emoji launcher |
+
+---
+
+## Meowrch
+
+Release `Super` alone to toggle the Rofi app launcher. Using `Super` as a
+modifier leaves the launcher closed. `Super+Shift+A`, `Super+Shift+V` and
+`Super+Shift+W` keep their common actions.
+
+> Modules: `Linux/dots/hypr/meowrch/keybinds.lua`,
+> `Linux/dots/hypr/meowrch/launcher.lua`.
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl+Alt+Delete` | Toggle the Mewline power menu |
+| `Super+N` | Toggle the calendar and notification center |
+| `Ctrl+Alt+C` | Clear Mewline notification history |
+| `Super+K` | Open Meowrch settings: network, Bluetooth, sound, wallpapers and themes |
+| `Super+Shift+P` | Open the Rofi network menu |
+| `Super+L` | Lock with Hyprlock |
+| `Super+Alt+L` | Restart the Meowrch profile and lock |
+| `Super+V` / `Super+Alt+V` | Toggle clipboard history |
+| `Super+Period` | Toggle the emoji picker |
+| `XF86MonBrightnessUp` / `XF86MonBrightnessDown` | Change brightness by 5% |
+| `Ctrl+Super+Space` / `XF86AudioPlay` / `XF86AudioPause` | Play or pause |
+| `Ctrl+Super+Equal` / `XF86AudioNext` | Next track |
+| `Ctrl+Super+Minus` / `XF86AudioPrev` | Previous track |
+| `XF86AudioStop` | Stop playback |
 
 ---
 

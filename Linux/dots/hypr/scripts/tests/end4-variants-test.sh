@@ -648,6 +648,11 @@ PATH="$fake_bin:$PATH" \
   "$scripts_dir/lock-active.sh" end4-pc
 assert_eq "hyprlock -c $wahrwelt_hypr_runtime_dir/hyprlock.conf" "$(tr -d '\n' <"$lock_log")" "mismatched End4 marker uses hyprlock"
 
+: >"$lock_log"
+PATH="$fake_bin:$PATH" WAHRWELT_LOCK_TEST_LOG="$lock_log" "$scripts_dir/lock-active.sh" meowrch
+assert_eq "hyprlock -c $XDG_CONFIG_HOME/meowrch/hyprlock.conf" "$(tr -d '\n' <"$lock_log")" \
+  "Meowrch uses its own lock screen instead of the empty shell-managed config"
+
 kill "$lock_test_pid" 2>/dev/null || true
 wait "$lock_test_pid" 2>/dev/null || true
 lock_test_pid=""
