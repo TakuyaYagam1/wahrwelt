@@ -40,7 +40,7 @@
     zed-editor-fhs
     qtcreator
     antigravity-ide
-    antigravity-cli
+    pkgs-stable.antigravity-cli
     ollama
     opencode
     opencode-claude-auth

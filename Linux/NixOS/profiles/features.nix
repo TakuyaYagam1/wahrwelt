@@ -3,7 +3,6 @@
   lib,
   pkgs,
   pkgs-stable,
-  inputs,
   ...
 }:
 
@@ -13,7 +12,6 @@ let
       lib
       pkgs
       pkgs-stable
-      inputs
       ;
   };
 in

@@ -1,4 +1,4 @@
-{ pkgs, pkgs-stable }:
+{ pkgs-stable }:
 
 let
   # Upstream 25.5.26 currently fails its own filesystem handler pytest cases
@@ -24,7 +24,7 @@ with pkgs-stable;
   fd
   fq
   fzf
-  pkgs.antigravity-cli
+  antigravity-cli
   git
   gron
   gtkhash

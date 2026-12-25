@@ -145,6 +145,7 @@
           _module.args.homeLibs = import ./Linux/NixOS/home/lib {
             inherit lib pkgs;
           };
+          _module.args.pkgs-stable = inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
           imports = [
             inputs.caelestia-shell.homeManagerModules.default

@@ -3,6 +3,7 @@
   lib,
   wahrweltConfig ? import ../../hosts/NixOS/host-vars.nix,
   pkgs,
+  pkgs-stable,
 }:
 
 let
@@ -25,7 +26,7 @@ let
           runtime
           ;
       };
-  pythonEnv = import ./python-env.nix { inherit pkgs; };
+  pythonEnv = import ./python-env.nix { pkgs = pkgs-stable; };
 in
 {
   inherit

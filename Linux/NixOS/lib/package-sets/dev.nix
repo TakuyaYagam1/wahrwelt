@@ -1,4 +1,7 @@
-{ pkgs }:
+{
+  pkgs,
+  pkgs-stable ? pkgs,
+}:
 let
   buildTools = with pkgs; [
     cmake
@@ -23,7 +26,8 @@ let
     cppcheck
     bear
     meson
-    conan
+    # Conan 2.32 requires python-dateutil < 3, while unstable ships 4.x.
+    pkgs-stable.conan
     vcpkg
   ];
   # Sphinx reads the scorer from the build directory, not next to Doc/conf.py.

@@ -1,4 +1,4 @@
-{ pkgs-stable, ... }:
+{ pkgs-stable }:
 
 with pkgs-stable;
 [

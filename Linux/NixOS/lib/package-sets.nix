@@ -2,8 +2,6 @@
   lib,
   pkgs,
   pkgs-stable ? pkgs,
-  inputs ? null,
-  system ? pkgs.stdenv.hostPlatform.system,
 }:
 
 let
@@ -11,7 +9,7 @@ let
     inherit pkgs pkgs-stable;
   };
   developmentSource = import ./package-sets/dev.nix {
-    inherit pkgs;
+    inherit pkgs pkgs-stable;
   };
   runtimeSource = import ./package-sets/runtime.nix {
     inherit lib pkgs;
@@ -19,14 +17,7 @@ let
   fontSource = import ./package-sets/fonts.nix {
     inherit pkgs-stable;
   };
-  ctfSets = import ./package-sets/ctf.nix {
-    inherit
-      pkgs
-      pkgs-stable
-      inputs
-      system
-      ;
-  };
+  ctfSets = import ./package-sets/ctf.nix { inherit pkgs-stable; };
   systemPackages = {
     base = systemSource.systemBase;
     desktop = systemSource.systemDesktop;

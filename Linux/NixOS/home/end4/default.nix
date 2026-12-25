@@ -3,12 +3,18 @@
   lib,
   wahrwelt,
   pkgs,
+  pkgs-stable,
   ...
 }:
 
 {
   _module.args.end4Lib = import ./lib.nix {
-    inherit config lib pkgs;
+    inherit
+      config
+      lib
+      pkgs
+      pkgs-stable
+      ;
     wahrweltConfig = wahrwelt;
   };
 

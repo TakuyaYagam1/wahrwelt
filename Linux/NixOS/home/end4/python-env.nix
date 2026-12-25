@@ -8,10 +8,7 @@ pkgs.python3.withPackages (ps: [
   (ps."kde-material-you-colors" or pkgs.kde-material-you-colors)
   ps.libsass
   ps.loguru
-  # wheel 0.48 imports packaging when pythonRelaxDeps repacks the wheel.
-  (ps.material-color-utilities.overridePythonAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ ps.packaging ];
-  }))
+  ps.material-color-utilities
   ps.materialyoucolor
   ps.numpy
   ps.pillow

@@ -48,7 +48,7 @@ in
       text = ''
         home = ${pythonEnv}/bin
         include-system-site-packages = false
-        version = ${pkgs.python3.pythonVersion}
+        version = ${pythonEnv.pythonVersion}
       '';
     };
   };
