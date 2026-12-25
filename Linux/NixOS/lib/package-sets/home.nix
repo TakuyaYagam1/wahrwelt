@@ -42,9 +42,9 @@
     antigravity-ide
     pkgs-stable.antigravity-cli
     ollama
-    opencode
-    opencode-claude-auth
-    opencode-desktop
+    pkgs-stable.opencode
+    pkgs-stable.opencode-claude-auth
+    pkgs-stable.opencode-desktop
     flutter
     pkgs-stable.android-studio
     pkgs-stable.android-tools
