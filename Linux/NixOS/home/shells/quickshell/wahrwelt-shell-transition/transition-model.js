@@ -8,7 +8,7 @@ var COVER_FENCE_MARGIN_MS = 1000;
 var CLEANUP_MARGIN_MS = 750;
 
 function bridgeDurationMs(targetProfile) {
-  if (targetProfile === "caelestia" || targetProfile === "noctalia") {
+  if (targetProfile === "caelestia" || targetProfile === "noctalia" || targetProfile === "meowrch") {
     return NORMAL_BRIDGE_DURATION_MS;
   }
   if (targetProfile === "end4" || targetProfile === "end4-pc") {
@@ -23,6 +23,9 @@ function targetLogoAsset(targetProfile) {
   }
   if (targetProfile === "noctalia") {
     return "assets/noctalia.svg";
+  }
+  if (targetProfile === "meowrch") {
+    return "assets/meowrch.png";
   }
   if (targetProfile === "end4" || targetProfile === "end4-pc") {
     return "assets/illogical-impulse.svg";

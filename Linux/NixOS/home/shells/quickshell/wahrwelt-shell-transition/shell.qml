@@ -292,8 +292,9 @@ ShellRoot {
         Image {
           id: targetLogo
           anchors.centerIn: parent
-          width: Math.min(parent.width, parent.height) * 0.18
+          width: Math.round(Math.min(parent.width, parent.height) * 0.18)
           height: width
+          sourceSize: Qt.size(width, height)
           source: root.targetLogoSource
           fillMode: Image.PreserveAspectFit
           smooth: true

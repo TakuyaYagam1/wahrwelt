@@ -10,28 +10,13 @@ const selectorModel = {};
 vm.createContext(selectorModel);
 vm.runInContext(source, selectorModel);
 
-const profiles = [
-  { id: "noctalia", family: "noctalia", title: "noctalia" },
-  { id: "caelestia", family: "caelestia", title: "caelestia-shell" },
-  {
-    id: "end4",
-    family: "end4",
-    title: "end-4",
-    quickshellConfig: "ii",
-    variantLabel: "Official",
-  },
-  {
-    id: "end4-pc",
-    family: "end4",
-    title: "end-4",
-    quickshellConfig: "end4-pC",
-    variantLabel: "pC",
-  },
-  { id: "meowrch", family: "meowrch", title: "meowrch" },
-];
+const manifest = path.resolve(testDir, "../../../../../../installer/internal/shellruntime/manifest.json");
+const { profiles } = JSON.parse(fs.readFileSync(manifest, "utf8"));
 
 const cards = selectorModel.buildCards(profiles);
 assert.equal(cards.length, 4, "five profiles must render as four family cards");
+assert.equal(new Set(cards.map(card => card.logo)).size, cards.length,
+  "each shell family must have a distinct logo");
 assert.deepEqual(
   Array.from(cards, card => card.family),
   ["noctalia", "caelestia", "end4", "meowrch"],

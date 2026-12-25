@@ -55,6 +55,16 @@ ShellRoot {
       quickshellConfig: "end4-pC",
       variantLabel: "pC",
       logo: Qt.resolvedUrl("assets/illogical-impulse.svg")
+    },
+    {
+      id: "meowrch",
+      family: "meowrch",
+      title: "meowrch",
+      accent: "#b4befe",
+      surface: "#1e1e2e",
+      quickshellConfig: "",
+      variantLabel: "",
+      logo: Qt.resolvedUrl("assets/meowrch.png")
     }
     // WAHRWELT_SHELL_OPTIONS_END
   ]

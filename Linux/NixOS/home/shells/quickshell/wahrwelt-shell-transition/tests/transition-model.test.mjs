@@ -43,6 +43,7 @@ function createTwoScreenModel(profile = "caelestia") {
 for (const [profile, targetLogoAsset] of [
   ["caelestia", "assets/caelestia.svg"],
   ["noctalia", "assets/noctalia.svg"],
+  ["meowrch", "assets/meowrch.png"],
 ]) {
   const model = transitionModel.create(["DP-1"], profile);
   assert.equal(model.targetProfile, profile);

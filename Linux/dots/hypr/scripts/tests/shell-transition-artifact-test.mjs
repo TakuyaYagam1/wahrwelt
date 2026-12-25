@@ -21,6 +21,7 @@ const expectedFiles = [
   "transition-model.js",
   "assets/caelestia.svg",
   "assets/illogical-impulse.svg",
+  "assets/meowrch.png",
   "assets/noctalia.svg",
   "shaders/honeycomb.frag",
   "shaders/honeycomb.frag.qsb",
@@ -59,11 +60,12 @@ const modelSource = fs.readFileSync(path.join(artifact, "transition-model.js"), 
 const transitionModel = {};
 vm.createContext(transitionModel);
 vm.runInContext(modelSource, transitionModel);
-for (const [profile, bridgeDurationMs, totalDurationMs] of [
-  ["caelestia", 3000, 9000],
-  ["noctalia", 3000, 9000],
-  ["end4", 5000, 11000],
-  ["end4-pc", 5000, 11000],
+for (const [profile, bridgeDurationMs, totalDurationMs, logo] of [
+  ["caelestia", 3000, 9000, "assets/caelestia.svg"],
+  ["noctalia", 3000, 9000, "assets/noctalia.svg"],
+  ["meowrch", 3000, 9000, "assets/meowrch.png"],
+  ["end4", 5000, 11000, "assets/illogical-impulse.svg"],
+  ["end4-pc", 5000, 11000, "assets/illogical-impulse.svg"],
 ]) {
   const model = transitionModel.create(["contract-screen"], profile);
   assert.equal(model.outgoingDurationMs, 3000,
@@ -74,12 +76,7 @@ for (const [profile, bridgeDurationMs, totalDurationMs] of [
     `${profile} new shell reveal contract must be exactly 3000 ms`);
   assert.equal(model.totalDurationMs, totalDurationMs,
     `${profile} complete visible transition contract`);
-  assert.equal(model.targetLogoAsset, profile === "caelestia"
-    ? "assets/caelestia.svg"
-    : profile === "noctalia"
-      ? "assets/noctalia.svg"
-      : "assets/illogical-impulse.svg",
-  `${profile} target logo artifact contract`);
+  assert.equal(model.targetLogoAsset, logo, `${profile} target logo artifact contract`);
   assert.equal(model.bridgeTickCount, bridgeDurationMs / 1000,
     `${profile} must expose one discrete countdown tick per covered second`);
   assert.equal(transitionModel.bridgeTicksConsumed(model, 1), bridgeDurationMs / 1000,

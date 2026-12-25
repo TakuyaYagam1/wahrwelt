@@ -56,7 +56,7 @@
       "title": "meowrch",
       "accent": "#b4befe",
       "surface": "#1e1e2e",
-      "logo": "assets/noctalia.svg",
+      "logo": "assets/meowrch.png",
       "launcher": "meowrch/launcher.lua",
       "keybinds": "meowrch/keybinds.lua"
     }
