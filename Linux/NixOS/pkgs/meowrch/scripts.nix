@@ -1,7 +1,7 @@
 {
   lib,
   stdenvNoCC,
-  fetchFromGitHub,
+  meowrchSource,
   python3,
   bash,
   coreutils,
@@ -81,41 +81,34 @@ stdenvNoCC.mkDerivation rec {
   pname = "meowrch-scripts";
   version = "1.0.0";
 
-  src = fetchFromGitHub {
-    owner = "Meowrch";
-    repo = "meowrch";
-    rev = "main";
-    hash = "sha256-2CqwzWT9ijdVMIfog/aoUGf59b7blS2CtDPQzvbxLrM=";
-  };
-
+  src = meowrchSource;
   nativeBuildInputs = [ makeWrapper ];
+  dontUnpack = true;
   dontBuild = true;
   dontConfigure = true;
 
   installPhase = ''
     runHook preInstall
-    install -d $out/bin
-    cp -a scripts/. $out/bin/
-    find $out/bin -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
-    find $out/bin -maxdepth 1 -type f ! -name '*.*' -exec chmod +x {} +
-    patchShebangs $out/bin
-    runHook postInstall
-  '';
-
-  postInstall = ''
+    cd "$src/home/.local/bin"
+    install -Dm755 -t "$out/bin" *.sh system-info.py meowrch-hyprbars meowrch-wallpaper
+    install -Dm755 -t "$out/bin/rofi-menus" rofi-menus/*.sh
+    # The wallpaper manager sources these files relative to its own location.
+    cp -r wallpaper "$out/bin/"
+    sed -i '1i#!${pythonWithPackages}/bin/python3' "$out/bin/system-info.py"
+    sed -i '1i#!${bash}/bin/bash' "$out/bin/rofi-menus/rofimoji.sh"
     runtimePath="${lib.makeBinPath runtimeDependencies}"
-    while IFS= read -r -d "" script; do
-      wrapProgram "$script" --prefix PATH : "$runtimePath"
-    done < <(find "$out/bin" -type f \( -name '*.sh' -o -name '*.py' \) -print0)
+    PATH="$runtimePath:$PATH" patchShebangs "$out/bin"
+    for script in "$out"/bin/{*.sh,system-info.py,meowrch-*,rofi-menus/*.sh}; do
+      wrapProgram "$script" --prefix PATH : "$runtimePath" --set XDG_BIN_HOME "$out/bin"
+    done
 
     install -d $out/share/meowrch-scripts
     for script in $out/bin/*.sh; do
       [ -f "$script" ] || continue
       ln -s "$script" "$out/share/meowrch-scripts/$(basename "$script" .sh)"
     done
-    if [ -d $out/bin/rofi-menus ]; then
-      ln -s $out/bin/rofi-menus $out/share/meowrch-scripts/rofi-menus
-    fi
+    ln -s "$out/bin/rofi-menus" "$out/share/meowrch-scripts/rofi-menus"
+    runHook postInstall
   '';
 
   meta = with lib; {

@@ -2,7 +2,13 @@
 
 let
   call = path: pkgs.callPackage path { };
-  meowrchThemes = call ./themes.nix;
+  meowrchSource = pkgs.fetchFromGitHub {
+    owner = "meowrch";
+    repo = "meowrch";
+    rev = "35a86641f3a298f2aeba6f786b83aa9d8f68d5fa";
+    hash = "sha256-tsZzAblwgR3of3dWjk2M+xy4P1o+TWE2glc6biMkOng=";
+  };
+  meowrchThemes = pkgs.callPackage ./themes.nix { inherit meowrchSource; };
   libcvc = call ./libcvc;
   libgray = call ./libgray;
   fabric = pkgs.callPackage ./fabric { inherit libcvc; };
@@ -25,7 +31,7 @@ in
     ;
   meowrch-themes = meowrchThemes;
   fabric-cli = fabricCli;
-  meowrch-scripts = call ./scripts.nix;
+  meowrch-scripts = pkgs.callPackage ./scripts.nix { inherit meowrchSource; };
   meowrch-settings = call ./meowrch-settings.nix;
   meowrch-tools = call ./meowrch-tools.nix;
   hotkeyhub = call ./hotkeyhub;

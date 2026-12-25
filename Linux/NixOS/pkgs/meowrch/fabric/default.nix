@@ -33,19 +33,15 @@ python3Packages.buildPythonPackage rec {
   ];
 
   postPatch = ''
-        sed -i -E 's/PyGObject==[0-9.]+/PyGObject/g; s/pygobject==[0-9.]+/pygobject/g' pyproject.toml
-        python3 - <<'PY'
-    import re
-    from pathlib import Path
-    path = Path('fabric/widgets/wayland.py')
-    text = path.read_text()
-    for enum in ('GtkLayerShell\\.Layer', 'GtkLayerShell\\.KeyboardMode', 'WaylandWindowExclusivity'):
-        text = re.sub(r'@Property\\(\\s*' + enum + ',', '@Property(object,', text)
-    text = re.sub(r'@Property\\(\\s*tuple\\[GtkLayerShell\\.Edge, \.\.\.\\]', '@Property(object', text)
-    text = re.sub(r'\\s*default_value=GtkLayerShell\\.Layer\\.[A-Z_]+,?\\n', '\\n', text)
-    text = re.sub(r'\\s*default_value=GtkLayerShell\\.KeyboardMode\\.[A-Z_]+,?\\n', '\\n', text)
-    path.write_text(text)
-    PY
+    substituteInPlace pyproject.toml --replace-fail 'PyGObject==3.50.0' 'PyGObject'
+    # Newer PyGObject needs object properties for these enum and tuple types.
+    substituteInPlace fabric/widgets/wayland.py \
+      --replace-fail $'@Property(\n        GtkLayerShell.Layer,' '@Property(object,' \
+      --replace-fail $'@Property(\n        GtkLayerShell.KeyboardMode,' '@Property(object,' \
+      --replace-fail '@Property(WaylandWindowExclusivity,' '@Property(object,' \
+      --replace-fail '@Property(tuple[GtkLayerShell.Edge, ...],' '@Property(object,' \
+      --replace-fail 'default_value=GtkLayerShell.Layer.TOP,' "" \
+      --replace-fail 'default_value=GtkLayerShell.KeyboardMode.NONE,' ""
   '';
 
   propagatedBuildInputs = with python3Packages; [

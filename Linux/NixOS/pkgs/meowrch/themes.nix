@@ -2,16 +2,11 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  meowrchSource,
   gtk3,
 }:
 
 let
-  meowrchSource = fetchFromGitHub {
-    owner = "meowrch";
-    repo = "meowrch";
-    rev = "main";
-    hash = "sha256-2CqwzWT9ijdVMIfog/aoUGf59b7blS2CtDPQzvbxLrM=";
-  };
   mochaTheme = fetchFromGitHub {
     owner = "meowrch";
     repo = "pawlette-catppuccin-mocha-theme";
@@ -21,22 +16,17 @@ let
   latteTheme = fetchFromGitHub {
     owner = "meowrch";
     repo = "pawlette-catppuccin-latte-theme";
-    rev = "main";
-    hash = "sha256-vJ8xKixsvaqZttRcq0v52fhT3+L2b5bgI0CFLMXXiJ0=";
+    rev = "f1d1ded674d0513a5eebd56c7643a92adbbac2b9";
+    hash = "sha256-pWiGaUrkLA/xKfb0nWw9qHQnbW7HGyA8s3caBpOfWXg=";
   };
 in
 stdenvNoCC.mkDerivation rec {
   pname = "meowrch-themes";
   version = "1.7.4";
 
-  src = fetchFromGitHub {
-    owner = "Meowrch";
-    repo = "meowrch-themes";
-    rev = "main";
-    hash = "sha256-KAXoEP18KbFQLuXh1QYOKrsEdOe6zlNJpQCjrpp5mi8=";
-  };
-
+  src = meowrchSource;
   nativeBuildInputs = [ gtk3 ];
+  dontUnpack = true;
   dontBuild = true;
   dontConfigure = true;
 
@@ -46,18 +36,12 @@ stdenvNoCC.mkDerivation rec {
     install -d $out/share/pawlette/catppuccin-mocha \
       $out/share/pawlette/catppuccin-latte \
       $out/share/wallpapers/meowrch
-    cp -a ${mochaTheme}/. $out/share/pawlette/catppuccin-mocha/
-    cp -a ${latteTheme}/. $out/share/pawlette/catppuccin-latte/
+    cp -r --no-preserve=mode ${mochaTheme}/. $out/share/pawlette/catppuccin-mocha/
+    cp -r --no-preserve=mode ${latteTheme}/. $out/share/pawlette/catppuccin-latte/
 
-    if [ -d ${mochaTheme}/wallpapers ]; then
-      cp -a ${mochaTheme}/wallpapers/. $out/share/wallpapers/meowrch/
-    fi
-    if [ -d ${latteTheme}/wallpapers ]; then
-      cp -a ${latteTheme}/wallpapers/. $out/share/wallpapers/meowrch/
-    fi
-    if [ -d ${meowrchSource}/home/.local/share/wallpapers ]; then
-      cp -an ${meowrchSource}/home/.local/share/wallpapers/. $out/share/wallpapers/meowrch/
-    fi
+    cp -r --no-preserve=mode ${mochaTheme}/wallpapers/. $out/share/wallpapers/meowrch/
+    cp -r --no-preserve=mode ${latteTheme}/wallpapers/. $out/share/wallpapers/meowrch/
+    cp -r --update=none "$src/home/.local/share/wallpapers/." $out/share/wallpapers/meowrch/
 
     for flavor in catppuccin-mocha catppuccin-latte; do
       install -d $out/share/pawlette/$flavor/wallpapers
@@ -97,7 +81,7 @@ stdenvNoCC.mkDerivation rec {
 
   meta = with lib; {
     description = "Meowrch wallpapers and Pawlette themes";
-    homepage = "https://github.com/Meowrch/meowrch-themes";
+    homepage = "https://github.com/meowrch/meowrch";
     license = licenses.mit;
     platforms = platforms.linux;
   };

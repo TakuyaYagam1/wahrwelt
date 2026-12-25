@@ -19,7 +19,7 @@ stdenv.mkDerivation rec {
   src = fetchFromGitHub {
     owner = "Fabric-Development";
     repo = "gray";
-    rev = "main";
+    rev = "d5a8452c39b074ef6da25be95305a22203cf230e";
     hash = "sha256-s9v9fkp+XrKqY81Z7ezxMikwcL4HHS3KvEwrrudJutw=";
   };
 
