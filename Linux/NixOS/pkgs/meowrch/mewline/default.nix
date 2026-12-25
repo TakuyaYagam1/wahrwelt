@@ -40,6 +40,8 @@ python3Packages.buildPythonApplication rec {
 
   nativeBuildInputs = [
     python3Packages.setuptools
+    # The v2.0.0 tag still declares 0.1.0 in pyproject.toml.
+    python3Packages.pyprojectVersionPatchHook
     gobject-introspection
     wrapGAppsHook3
     pkg-config
