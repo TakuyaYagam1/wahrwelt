@@ -16,16 +16,17 @@ Use:
 Super+Shift+W
 ```
 
-The QuickShell selector opens on the focused monitor. It presents three shell
-families, with a segmented Official/pC choice inside End4:
+The QuickShell selector opens on the focused monitor. Release the modifiers
+and press the number on one of the four cards:
 
-- Caelestia -> profile ID `caelestia` (default)
-- Noctalia -> profile ID `noctalia`
-- End4 Official -> profile ID `end4`, QuickShell config `ii`
-- End4 pC -> profile ID `end4-pc`, QuickShell config `end4-pC`
+- `1` Noctalia (`noctalia`)
+- `2` Caelestia (`caelestia`, the default)
+- `3` End4, using the last selected variant: Official (`end4`, QuickShell
+  config `ii`) or pC (`end4-pc`, QuickShell config `end4-pC`)
+- `4` [Meowrch](../keybinds.md#meowrch) (`meowrch`, Mewline and Rofi)
 
-An explicit selector choice runs one destination-aware transition. Caelestia
-and Noctalia take nine seconds: three seconds to hide, three full ticks for the
+The transition to Caelestia, Noctalia or Meowrch takes nine seconds:
+three seconds to hide, three full ticks for the
 shell handoff, and three seconds to reveal. End4 Official and End4 pC take
 eleven seconds with five full handoff ticks instead. The handoff interval starts
 only after every output has presented the opaque cover. Login and Home Manager
@@ -37,8 +38,7 @@ old shell stops. If the target cannot launch before the reveal boundary, the
 previous shell is restored. Target readiness does not restart or extend the
 timeline. If the selected shell fails, rollback restores the previous shell.
 
-The full per-shell keybind reference (common + Caelestia + Noctalia + End4)
-lives in the [GitHub Wiki](https://github.com/TakuyaYagam1/wahrwelt/wiki) or
+See the full keybind reference in the [GitHub Wiki](https://github.com/TakuyaYagam1/wahrwelt/wiki) or
 [`Linux/keybinds.md`](../keybinds.md).
 
 Runtime state:
@@ -63,6 +63,7 @@ Manual switch commands:
 ~/.config/hypr/scripts/start-shell.sh noctalia
 ~/.config/hypr/scripts/start-shell.sh end4
 ~/.config/hypr/scripts/start-shell.sh end4-pc
+~/.config/hypr/scripts/start-shell.sh meowrch
 ```
 
 The shell stack is intentionally split:
@@ -70,6 +71,11 @@ The shell stack is intentionally split:
 - `caelestia` and `noctalia` use the installer-managed `Linux/dots/hypr`
   Lua entrypoint with shared `shell-common-keybinds.lua` and
   `shell-workspace-keybinds.lua` fragments.
+- `meowrch` uses the same Hyprland entrypoint with Mewline and Rofi.
+  `Super+K` opens the settings menu. Choose **Wallpapers** -> **Photos**
+  to set a background, or **Themes** to change the bar and menus. Use this
+  picker instead of `pawlette set-theme`, which can replace managed files
+  such as `~/.config/fish/config.fish`.
 - End4 Official and pC share the dedicated End4 Home Manager and patched
   Hyprland tree. The top-level `end4-adapter.lua` loads that tree
   in an isolated Lua scope after canonical input, gestures, shared rules, and keybinds.

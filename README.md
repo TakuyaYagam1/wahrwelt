@@ -15,9 +15,10 @@ Personal system configuration for Linux (NixOS + Hyprland) and Windows (Komorebi
 
 ## `SUPER + SHIFT + W` -> switch shell
 
-Three interchangeable Hyprland shell families - **Caelestia**, **Noctalia**, and **End4** - swap at
-runtime, no reinstall needed. End4 includes an **Official** variant and the optional **pC** fork;
-Caelestia remains the default. Details: [Linux/README.md](Linux/README.md#runtime-shells).
+Release the keys, then press `1` for **Noctalia**, `2` for **Caelestia** (default),
+`3` for **End4** (Official or pC), or `4` for **[Meowrch](Linux/keybinds.md#meowrch)**.
+You can [switch shells](Linux/README.md#runtime-shells) without rebuilding.
+In Meowrch, press `Super+K` to choose a wallpaper or theme.
 
 Full keybind reference (every shell, every bind): [GitHub Wiki](https://github.com/TakuyaYagam1/wahrwelt/wiki)
 or [`Linux/keybinds.md`](Linux/keybinds.md).
@@ -103,10 +104,9 @@ Hypr modules move to `~/.config/hypr/user/`. The internal XDG runtime namespace 
 
 The installer asks about: Wahrwelt channel, username/password, package preset, display and
 keyboard layout, Secure Boot, GPU type, locale/timezone, CTF tools, and user dotfiles. After
-installation, the runtime selector exposes three shell families and an Official/pC segmented
-choice under End4. Caelestia is selected by default. Full flag reference (`--layout`,
-`--lock-mode`, low-RAM bootstrap, flake module usage for external hosts, etc.) is in
-[Linux/README.md](Linux/README.md).
+installation, use the shell selector to switch from Caelestia to another profile.
+See [Linux/README.md](Linux/README.md) for `--layout`, `--lock-mode`, low-RAM
+bootstrap and flake module usage for external hosts.
 
 #### Package presets
 
@@ -116,7 +116,7 @@ Presets are **cumulative** - each tier includes everything below it and adds mor
 | Preset | Boots into | What it adds on top of the tier below | Best for |
 | --- | --- | --- | --- |
 | `minimal` | **Text console only** (no display manager, no Hyprland) | Base system + core CLI/system tools, Wayland libraries/tools, and audio utilities (cava, pavucontrol). **No graphical desktop** - you log in at a TTY. | Servers, VMs, low-spec boxes, or anyone who just wants the CLI base. If you boot to a black screen with a blinking cursor, that is the console login working as intended - type your user and password. |
-| `desktop` | **The graphical Hyprland rice** | SDDM greeter + Hyprland compositor + three shell families and four runtime profiles (`caelestia`, `noctalia`, `end4`, `end4-pc`), plus everyday GUI apps (Firefox, Zen, Spotify, Telegram, Vesktop, LibreOffice, mpv, Obsidian, file manager, screenshot/calculator/terminal-multiplexer tools) and gaming/portal/font support. | Most people who want the desktop but not a dev or private-workstation load. This is the lowest preset that gives you a graphical session. |
+| `desktop` | **The graphical Hyprland rice** | SDDM greeter + Hyprland compositor + four shell families and five runtime profiles (`caelestia`, `noctalia`, `end4`, `end4-pc`, `meowrch`), plus everyday GUI apps (Firefox, Zen, Spotify, Telegram, Vesktop, LibreOffice, mpv, Obsidian, file manager, screenshot/calculator/terminal-multiplexer tools) and gaming/portal/font support. | Most people who want the desktop but not a dev or private-workstation load. This is the lowest preset that gives you a graphical session. |
 | `developer` | Same graphical desktop | Developer/API tooling: VS Code, API clients (yaak, ngrok), a SQLite TUI, Claude Code, Codex CLI, Codex Desktop, and rootless Docker with Compose, Buildx, and lazydocker. | A workstation you also code on, without the full personal app pile. |
 | `personal` | Same graphical desktop | The full workstation load: extra office suites, Anytype, DBeaver/DataGrip, many editors/IDEs (Cursor, Zed, QtCreator, Android Studio), additional AI tools (gemini-cli, ollama, opencode), Flutter/Android tooling, plus games (Lutris, Heroic). | **My own machine, basically.** I built this preset specifically for my personal daily-driver, so it's opinionated and packed with my exact toolset - most people should stick to one of the first three. This is by far the heaviest build; on <16GB RAM keep `max-jobs` low (see the build-cores note above) to avoid OOM during the first build. |
 
@@ -158,8 +158,9 @@ cd wahrwelt\Windows
 The Hyprland shells, rices, and themes here are built directly on top of these upstream
 projects - these dots would not exist without them:
 
-- [meowrch/meowrch](https://github.com/meowrch/meowrch) - original rice that inspired the SDDM
-  theme, Plymouth/GRUB visuals, and the overall Hyprland aesthetic.
+- [meowrch/meowrch](https://github.com/meowrch/meowrch) - the `meowrch` profile with
+  [Mewline](https://github.com/meowrch/mewline), Rofi and Pawlette themes. Meowrch also
+  inspired the SDDM theme and Plymouth/GRUB visuals.
 - [noctalia-dev/noctalia](https://github.com/noctalia-dev/noctalia) - QuickShell-based desktop
   shell shipped as one of the runtime profiles.
 - [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) - the Illogical Impulse

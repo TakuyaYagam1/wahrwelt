@@ -4,6 +4,9 @@ Hyprland offers four shell families: Caelestia, Noctalia, End4 and Meowrch.
 End4 has Official and pC variants, for five runtime profiles in total.
 Use `Super+Shift+W` to switch between them. Caelestia is the default.
 
+[Common shortcuts](#common-all-shells) | [Noctalia](#noctalia) |
+[Caelestia](#caelestia) | [End4](#end4-illogical-impulse) | [Meowrch](#meowrch)
+
 The configuration is layered with explicit Lua `require` calls. There is no
 legacy hyprlang source chain and no file auto-discovery. The canonical runtime loads
 `hyprland.keybinds`, then the runtime `shell-launcher.lua` and `shell-keybinds.lua` adapters:
@@ -71,7 +74,13 @@ hyprctl reload
 
 | Keys | Action |
 | --- | --- |
-| `Super+Shift+W` | Open the shell selector, release the modifiers, then press `1` Noctalia, `2` Caelestia, `3` End4 (Official/pC), or `4` Meowrch |
+| `Super+Shift+W` | Open the selector on the focused monitor, then release the modifiers |
+| `1` / `2` / `3` / `4` | Select Noctalia / Caelestia / End4 / Meowrch while the selector is open |
+| `Left` / `Right`, then `Enter` | Choose the highlighted card |
+| `Escape` | Close without switching |
+
+Press `3` to reuse the last End4 variant (Official on first use). Click
+**Official** or **pC** on the End4 card to choose a different variant.
 
 An explicit choice uses a destination-aware honeycomb transition. Caelestia,
 Noctalia and Meowrch use `3 + 3 + 3` seconds with three full handoff ticks. End4
@@ -336,19 +345,31 @@ Noctalia v4 and v5 IPC commands.
 
 ## Meowrch
 
-Release `Super` alone to toggle the Rofi app launcher. Using `Super` as a
-modifier leaves the launcher closed. `Super+Shift+A`, `Super+Shift+V` and
-`Super+Shift+W` keep their common actions.
+Press `Super+Shift+W`, release the keys, then press `4`. Meowrch uses
+Mewline for the top bar and Dynamic Island, and Rofi for the launcher and
+settings. The [common shortcuts](#common-all-shells) still apply.
 
-Use `Super+K` → `Wallpapers` → `Photos` to select an image from the Meowrch
-collection or `~/Pictures/Wallpapers`. Choose `Themes` in the same settings
-menu for Pawlette themes.
+### Wallpapers and themes
+
+- `Super+K` -> **Wallpapers** -> **Photos**: choose a bundled image or one
+  from `~/Pictures/Wallpapers`. Meowrch restores your choice the next time
+  you switch back.
+- `Super+K` -> **Themes**: choose **Catppuccin Latte** (light) or
+  **Catppuccin Mocha** (dark). The palette changes Mewline and Rofi, not
+  the wallpaper, Kitty or Fish. Use this menu instead of `pawlette set-theme`,
+  which can overwrite Home Manager files.
+
+If Rofi changes color but the bar still shows the old theme after an update,
+select Meowrch again with `Super+Shift+W`, then `4`. This restarts Mewline.
+
+### Meowrch shortcuts
 
 > Modules: `Linux/dots/hypr/meowrch/keybinds.lua`,
 > `Linux/dots/hypr/meowrch/launcher.lua`.
 
 | Keys | Action |
 | --- | --- |
+| `Super` (release alone) | Toggle the Rofi app launcher |
 | `Ctrl+Alt+Delete` | Toggle the Mewline power menu |
 | `Super+N` | Toggle the calendar and notification center |
 | `Ctrl+Alt+C` | Clear Mewline notification history |
@@ -363,6 +384,16 @@ menu for Pawlette themes.
 | `Ctrl+Super+Equal` / `XF86AudioNext` | Next track |
 | `Ctrl+Super+Minus` / `XF86AudioPrev` | Previous track |
 | `XF86AudioStop` | Stop playback |
+
+### Mewline top bar
+
+| Mouse action | Result |
+| --- | --- |
+| Click a workspace number or scroll over the workspace list | Switch workspaces |
+| Click the speaker, microphone or brightness controls | Open or close the controls menu |
+| Scroll over one of those controls | Adjust that setting in 5% steps |
+| Left-click the OCR icon next to the battery, then select a region | Copy recognized text to the clipboard (requires Grim, Slurp and Tesseract) |
+| Right-click the OCR icon | Choose an installed recognition language |
 
 ---
 

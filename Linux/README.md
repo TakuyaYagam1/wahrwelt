@@ -20,7 +20,7 @@ shared configuration with `nixos-update`.
 | Install or change my preset | [Install](#install) and [Presets](#presets) |
 | Add an alias, plugin, or keybind | [User space](#user-space) |
 | Add a system service or a user package | [NixOS modules vs Home Manager](#nixos-modules-vs-home-manager) |
-| Switch Caelestia / Noctalia / End4 | [Runtime shells](#runtime-shells) |
+| Switch Noctalia / Caelestia / End4 / Meowrch | [Runtime shells](#runtime-shells) |
 | Update, reclaim space, or recover | [Maintenance](#maintenance) |
 | Change Wahrwelt itself | [CLI & contributor reference](docs/development.md) |
 
@@ -82,7 +82,7 @@ minimal -> desktop -> developer -> personal
 | Preset | What you boot into | What it adds |
 | --- | --- | --- |
 | `minimal` | Text console | Base system and CLI tools. No SDDM or Hyprland session. |
-| `desktop` | Hyprland desktop | SDDM, all four shell profiles, browser, chat, office and media apps. |
+| `desktop` | Hyprland desktop | SDDM, all five shell profiles, browser, chat, office and media apps. |
 | `developer` | Same desktop | Development/API tools, rootless Docker, Compose, Buildx, lazydocker and Claude/Codex tools. |
 | `personal` | Same desktop | Extra workstation apps, IDEs, AI tools and games. The largest build. |
 
@@ -215,14 +215,14 @@ saved installer choices such as preset or channel.
 ## Runtime shells
 
 Press **Super+Shift+W** to open the shell selector on the focused monitor.
-Switching shells does not require a rebuild or reinstall.
+Release the keys and press a number or click a card. No rebuild is needed.
 
-| Choice | Profile ID | Notes |
-| --- | --- | --- |
-| Caelestia | `caelestia` | Default profile |
-| Noctalia | `noctalia` | Alternative desktop shell |
-| End4 Official | `end4` | QuickShell config `ii` |
-| End4 pC | `end4-pc` | QuickShell config `end4-pC`; shares End4 user settings |
+| Key | Choice | Profile ID | Notes |
+| --- | --- | --- | --- |
+| `1` | Noctalia | `noctalia` | `Super+K` toggles settings. |
+| `2` | Caelestia | `caelestia` | Default profile |
+| `3` | End4 | `end4` / `end4-pc` | Reuses the last variant. Click Official (`ii`) or pC (`end4-pC`) to change it. |
+| `4` | [Meowrch](keybinds.md#meowrch) | `meowrch` | `Super+K` opens settings, including wallpapers and themes. |
 
 [Keybind reference](keybinds.md) ·
 [Manual switching, logs and runtime details](docs/desktop.md#runtime-shells) ·

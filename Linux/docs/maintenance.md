@@ -169,11 +169,22 @@ run `wahrwelt doctor` and check the relevant log.
 
 - **Shell-swap (Super+Shift+W) does nothing or freezes.** Check
   `$XDG_STATE_HOME/wahrwelt/active-shell` (should be one of `caelestia`,
-  `noctalia`, `end4`, `end4-pc`). Tail
+  `noctalia`, `end4`, `end4-pc`, `meowrch`). Tail
   `$XDG_RUNTIME_DIR/wahrwelt-shell.log` while you press the binding. If the
   log reports a stale lock or ownership collision, run `wahrwelt doctor`,
   preserve any reported recovery path, and re-apply the selected profile.
   Do not remove the whole `hypr-runtime/` directory.
+- **Meowrch changes the Rofi theme but not the top bar after an update.**
+  Select `Super+Shift+W`, release the keys and press `4` to restart Mewline.
+  Then choose the theme under `Super+K` -> **Themes**.
+- **Home Manager reports `fish/config.fish: locally edited replacement`.**
+  Running `pawlette set-theme` can replace the managed link with a regular file.
+  Back up `~/.config/fish/config.fish` and compare it with
+  `~/.local/state/home-manager/gcroots/current-home/home-files/.config/fish/config.fish`.
+  Keep personal changes in `~/.config/fish/user/config.fish`. Once you have
+  saved all changes, move the replacement out of the way. If the system
+  switched and only Home Manager failed, retry just that service with
+  `sudo systemctl restart "home-manager-$(whoami).service"`.
 - **Hyprland keybinds are listed but do nothing.** Run `hyprctl configerrors`
   first. On Hyprland 0.55+, dispatch commands must use the Lua dispatcher API;
   Wahrwelt binds should go through `lib/wahrwelt.lua` helpers or direct
