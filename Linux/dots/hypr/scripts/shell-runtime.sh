@@ -386,7 +386,9 @@ wahrwelt_selector_pattern='((^|[ /])(qs|quickshell)([[:space:]].*)?-c[[:space:]]
 wahrwelt_noctalia_v5_pattern='(^|/)(noctalia|\.noctalia-wrapped_?)([[:space:]]|$)'
 wahrwelt_noctalia_v4_pattern='(^|[ /])noctalia-shell([[:space:]]|$)|share/noctalia-shell'
 wahrwelt_caelestia_pattern='share/caelestia-shell|caelestia-shell|(^|[ /])caelestia[[:space:]]+shell([[:space:]]|$)'
-wahrwelt_meowrch_pattern='(^|/)mewline([[:space:]]|$)'
+# Mewline sets its process title only after importing GTK. Match the Nix Python
+# entrypoint during startup too, without matching editors or launcher commands.
+wahrwelt_meowrch_pattern='^([^[:space:]]*/)?(mewline|python[0-9.]*[[:space:]]+[^[:space:]]*/(\.mewline-wrapped|\.\.mewline-wrapped-wrapped))([[:space:]]|$)'
 wahrwelt_noctalia_v4_env_pattern='^QS_CONFIG_PATH=.*/share/noctalia-shell$'
 wahrwelt_end4_official_env_pattern='^WAHRWELT_END4_PROFILE=end4$'
 wahrwelt_end4_pc_env_pattern='^WAHRWELT_END4_PROFILE=end4-pc$'

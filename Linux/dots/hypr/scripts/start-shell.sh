@@ -709,7 +709,7 @@ stop_inactive_shells() {
       handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$noctalia_handle" "$end4_handle")
       ;;
     end4 | end4-pc)
-      handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$noctalia_handle")
+      handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$noctalia_handle" "$meowrch_handle")
       ;;
   esac
   if [ "$(wahrwelt_shell_family "$requested")" != end4 ]; then

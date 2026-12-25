@@ -80,6 +80,35 @@ chmod 0755 "$daemonizer"
 # shellcheck source=Linux/dots/hypr/scripts/shell-process.sh
 . "$process_lib"
 
+# During cold startup the Nix wrapper is visible before setproctitle("mewline").
+cat >"$fixture_dir/..mewline-wrapped-wrapped" <<'PY'
+import signal
+import sys
+from pathlib import Path
+
+Path(sys.argv[1]).write_text("ready")
+signal.pause()
+PY
+python3 "$fixture_dir/..mewline-wrapped-wrapped" "$fixture_dir/starting" &
+daemon_pid=$!
+wait_for_pid_file "$fixture_dir/starting" || fail 'Mewline startup fixture did not start'
+(
+  export XDG_RUNTIME_DIR="$fixture_dir"
+  # shellcheck source=Linux/dots/hypr/scripts/shell-runtime.sh
+  . "$repo_root/Linux/dots/hypr/scripts/shell-runtime.sh"
+  wahrwelt_meowrch_pids | grep -Fx "$daemon_pid" >/dev/null ||
+    fail 'Mewline was missed before it set its process title'
+  for cmd in 'mewline' '/run/current-system/sw/bin/mewline'; do
+    [[ "$cmd" =~ $wahrwelt_meowrch_pattern ]] || fail "missed $cmd"
+  done
+  for cmd in 'vim /tmp/mewline' 'python3 /tmp/..mewline-wrapped-wrapped.bak' 'setsid --fork mewline'; do
+    [[ ! "$cmd" =~ $wahrwelt_meowrch_pattern ]] || fail "matched unrelated command: $cmd"
+  done
+) || exit 1
+kill -TERM "$daemon_pid"
+wait "$daemon_pid" || true
+daemon_pid=""
+
 matching_pids() {
   printf '%s\n' 1001
   sleep 0.05
