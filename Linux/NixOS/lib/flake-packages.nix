@@ -13,6 +13,11 @@ let
     };
   };
 
+  shellPackages = (import ./shell-overlays.nix { inherit inputs; }).shellPackagesFor {
+    prev = flakePkgs;
+    inherit system;
+  };
+
   nixosSource = layout.nixos;
   dotsSource = layout.dots;
   installerSource = layout.installer;
@@ -98,8 +103,7 @@ let
     quickshell = inputs.quickshell.packages.${system}.default;
   }
   // flakePkgs.lib.optionalAttrs (inputs ? caelestia-shell) {
-    caelestia-cli = inputs.caelestia-cli.packages.${system}.default;
-    caelestia-shell = inputs.caelestia-shell.packages.${system}.with-cli;
+    inherit (shellPackages) caelestia-cli caelestia-shell;
   }
   // flakePkgs.lib.optionalAttrs (inputs ? luciole) {
     luciole = inputs.luciole.packages.${system}.default;
