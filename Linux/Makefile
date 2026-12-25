@@ -27,7 +27,7 @@ JSON_FIND := find $(NIXOS_DIR) $(DOTS_DIR) $(INSTALLER_DIR)/internal/shellruntim
 ##@ Aggregate
 
 .PHONY: lint
-lint: lint-go lint-nix lint-shell lint-lua lint-json lint-python ## Run all linters across go/nix/shell/lua/json/python
+lint: fmt lint-go lint-nix lint-shell lint-lua lint-json lint-python ## Format and run all linters across go/nix/shell/lua/json/python
 
 .PHONY: fmt-check
 fmt-check: fmt-check-go fmt-check-nix fmt-check-shell fmt-check-lua fmt-check-python ## Check formatting without writing
