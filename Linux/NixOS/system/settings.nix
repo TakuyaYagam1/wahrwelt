@@ -1,5 +1,8 @@
 { config, lib, ... }:
 
+let
+  gib = 1024 * 1024 * 1024;
+in
 {
   nix = {
     settings = {
@@ -47,6 +50,10 @@
       max-jobs = config.wahrwelt.nix.maxJobs;
       cores = config.wahrwelt.nix.cores;
       auto-optimise-store = config.wahrwelt.host.autoOptimiseStore;
+      # Collect unreachable store paths during builds, independently of scheduled cleanup.
+      min-free = lib.mkDefault (if config.wahrwelt.host.autoGarbageCollector then 20 * gib else 0);
+      max-free = lib.mkDefault (50 * gib);
+
       # Retain build dependencies for surviving generations, including during automatic GC.
       # cleanup-full overrides keep-outputs for a single collection.
       keep-derivations = lib.mkDefault true;

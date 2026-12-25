@@ -74,14 +74,21 @@ the package preset, Secure Boot, or other saved settings still go through
 
 ## Cleanup and build cache
 
+With `wahrwelt.host.autoGarbageCollector` enabled, Nix checks free space on the
+store filesystem during builds. Below 20 GiB it tries to restore 50 GiB of free
+space by collecting unreachable paths. This does not delete generations.
+If there is not enough garbage, a build can still run out of space.
+Override `nix.settings.min-free` and `nix.settings.max-free` in bytes on the
+host to adjust these thresholds. Set `min-free` to `0` to disable this trigger.
+
 Routine garbage collection in Fish:
 
 ```bash
 cleanup
 ```
 
-`cleanup` runs `nixy gc`. It removes user and system generations older than
-`wahrwelt.nix.gcRetention` (14 days by default), keeps the current generations,
+`cleanup` runs `wahrwelt gc`. It removes user and system generations older than
+14 days by default, keeps the current generations,
 and preserves available build dependencies of retained store paths. Store
 optimisation deduplicates identical files. Automatic garbage collection also
 preserves build dependencies by default through `nix.settings.keep-outputs`.
