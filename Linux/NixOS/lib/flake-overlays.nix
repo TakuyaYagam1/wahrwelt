@@ -55,7 +55,8 @@ let
           }
         else
           { };
-      flakePackages = corePackages // desktopPackages // meowrchPackages // developerPackages // personalPackages;
+      flakePackages =
+        corePackages // desktopPackages // meowrchPackages // developerPackages // personalPackages;
       wahrweltPackages = (prev.wahrwelt or (prev.mysetup or { })) // flakePackages;
     in
     flakePackages

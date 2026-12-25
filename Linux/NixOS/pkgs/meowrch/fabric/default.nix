@@ -1,15 +1,16 @@
-{ lib
-, python3Packages
-, fetchFromGitHub
-, gobject-introspection
-, pkg-config
-, gtk3
-, gtk4
-, gtk-layer-shell
-, libadwaita
-, cairo
-, wrapGAppsHook3
-, libcvc
+{
+  lib,
+  python3Packages,
+  fetchFromGitHub,
+  gobject-introspection,
+  pkg-config,
+  gtk3,
+  gtk4,
+  gtk-layer-shell,
+  libadwaita,
+  cairo,
+  wrapGAppsHook3,
+  libcvc,
 }:
 
 python3Packages.buildPythonPackage rec {
@@ -32,23 +33,36 @@ python3Packages.buildPythonPackage rec {
   ];
 
   postPatch = ''
-    sed -i -E 's/PyGObject==[0-9.]+/PyGObject/g; s/pygobject==[0-9.]+/pygobject/g' pyproject.toml
-    python3 - <<'PY'
-import re
-from pathlib import Path
-path = Path('fabric/widgets/wayland.py')
-text = path.read_text()
-for enum in ('GtkLayerShell\\.Layer', 'GtkLayerShell\\.KeyboardMode', 'WaylandWindowExclusivity'):
-    text = re.sub(r'@Property\\(\\s*' + enum + ',', '@Property(object,', text)
-text = re.sub(r'@Property\\(\\s*tuple\\[GtkLayerShell\\.Edge, \.\.\.\\]', '@Property(object', text)
-text = re.sub(r'\\s*default_value=GtkLayerShell\\.Layer\\.[A-Z_]+,?\\n', '\\n', text)
-text = re.sub(r'\\s*default_value=GtkLayerShell\\.KeyboardMode\\.[A-Z_]+,?\\n', '\\n', text)
-path.write_text(text)
-PY
+        sed -i -E 's/PyGObject==[0-9.]+/PyGObject/g; s/pygobject==[0-9.]+/pygobject/g' pyproject.toml
+        python3 - <<'PY'
+    import re
+    from pathlib import Path
+    path = Path('fabric/widgets/wayland.py')
+    text = path.read_text()
+    for enum in ('GtkLayerShell\\.Layer', 'GtkLayerShell\\.KeyboardMode', 'WaylandWindowExclusivity'):
+        text = re.sub(r'@Property\\(\\s*' + enum + ',', '@Property(object,', text)
+    text = re.sub(r'@Property\\(\\s*tuple\\[GtkLayerShell\\.Edge, \.\.\.\\]', '@Property(object', text)
+    text = re.sub(r'\\s*default_value=GtkLayerShell\\.Layer\\.[A-Z_]+,?\\n', '\\n', text)
+    text = re.sub(r'\\s*default_value=GtkLayerShell\\.KeyboardMode\\.[A-Z_]+,?\\n', '\\n', text)
+    path.write_text(text)
+    PY
   '';
 
-  propagatedBuildInputs = with python3Packages; [ click loguru pycairo pygobject3 psutil ];
-  buildInputs = [ gtk3 gtk4 gtk-layer-shell libadwaita cairo libcvc ];
+  propagatedBuildInputs = with python3Packages; [
+    click
+    loguru
+    pycairo
+    pygobject3
+    psutil
+  ];
+  buildInputs = [
+    gtk3
+    gtk4
+    gtk-layer-shell
+    libadwaita
+    cairo
+    libcvc
+  ];
   pythonImportsCheck = [ "fabric" ];
   doCheck = false;
 

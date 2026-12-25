@@ -1,13 +1,14 @@
-{ lib
-, stdenvNoCC
-, fetchFromGitHub
-, makeWrapper
-, bash
-, coreutils
-, curl
-, jq
-, python3
-, gamemode
+{
+  lib,
+  stdenvNoCC,
+  fetchFromGitHub,
+  makeWrapper,
+  bash,
+  coreutils,
+  curl,
+  jq,
+  python3,
+  gamemode,
 }:
 
 stdenvNoCC.mkDerivation rec {
@@ -38,7 +39,16 @@ stdenvNoCC.mkDerivation rec {
     for script in $out/bin/*; do
       [ -f "$script" ] || continue
       if head -n 1 "$script" | grep -Eq 'bash|sh'; then
-        wrapProgram "$script" --prefix PATH : '${lib.makeBinPath [ bash coreutils curl jq python3 gamemode ]}'
+        wrapProgram "$script" --prefix PATH : '${
+          lib.makeBinPath [
+            bash
+            coreutils
+            curl
+            jq
+            python3
+            gamemode
+          ]
+        }'
       fi
     done
     runHook postInstall

@@ -1,4 +1,10 @@
-{ config, homeLibs, lib, pkgs, ... }:
+{
+  config,
+  homeLibs,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   packageSet =
@@ -15,11 +21,13 @@ let
   fabricCli = packageSet.fabric-cli;
   meowrchTools = packageSet.meowrch-tools;
 
-  mewlineConfig = pkgs.writeText "meowrch-mewline-config.json" (builtins.toJSON {
-    theme = {
-      name = "pawlette-catppuccin-mocha";
-    };
-  });
+  mewlineConfig = pkgs.writeText "meowrch-mewline-config.json" (
+    builtins.toJSON {
+      theme = {
+        name = "pawlette-catppuccin-mocha";
+      };
+    }
+  );
 
   rofiTheme = ''
     * {

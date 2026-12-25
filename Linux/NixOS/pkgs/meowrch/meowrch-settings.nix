@@ -1,4 +1,10 @@
-{ lib, stdenvNoCC, fetchFromGitHub, bash, hdparm }:
+{
+  lib,
+  stdenvNoCC,
+  fetchFromGitHub,
+  bash,
+  hdparm,
+}:
 
 stdenvNoCC.mkDerivation rec {
   pname = "meowrch-settings";
@@ -11,7 +17,10 @@ stdenvNoCC.mkDerivation rec {
     hash = "sha256-E7yfqOCTrEMgFgG8G0460hjwEuJaaD0qoUzXS/nT7Cw=";
   };
 
-  nativeBuildInputs = [ bash hdparm ];
+  nativeBuildInputs = [
+    bash
+    hdparm
+  ];
   dontBuild = true;
 
   installPhase = ''

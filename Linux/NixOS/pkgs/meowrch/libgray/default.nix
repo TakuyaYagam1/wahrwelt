@@ -1,14 +1,15 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, pkg-config
-, meson
-, ninja
-, vala
-, gobject-introspection
-, glib
-, gtk3
-, libdbusmenu-gtk3
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  pkg-config,
+  meson,
+  ninja,
+  vala,
+  gobject-introspection,
+  glib,
+  gtk3,
+  libdbusmenu-gtk3,
 }:
 
 stdenv.mkDerivation rec {
@@ -22,10 +23,23 @@ stdenv.mkDerivation rec {
     hash = "sha256-s9v9fkp+XrKqY81Z7ezxMikwcL4HHS3KvEwrrudJutw=";
   };
 
-  nativeBuildInputs = [ pkg-config meson ninja vala gobject-introspection ];
-  buildInputs = [ glib gtk3 libdbusmenu-gtk3 ];
+  nativeBuildInputs = [
+    pkg-config
+    meson
+    ninja
+    vala
+    gobject-introspection
+  ];
+  buildInputs = [
+    glib
+    gtk3
+    libdbusmenu-gtk3
+  ];
 
-  outputs = [ "out" "dev" ];
+  outputs = [
+    "out"
+    "dev"
+  ];
 
   meta = with lib; {
     description = "Gray system tray library";

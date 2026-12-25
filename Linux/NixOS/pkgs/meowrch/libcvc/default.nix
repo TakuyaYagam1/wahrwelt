@@ -1,12 +1,13 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, pkg-config
-, meson
-, ninja
-, glib
-, gobject-introspection
-, libpulseaudio
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  pkg-config,
+  meson,
+  ninja,
+  glib,
+  gobject-introspection,
+  libpulseaudio,
 }:
 
 stdenv.mkDerivation rec {
@@ -20,25 +21,33 @@ stdenv.mkDerivation rec {
     hash = "sha256-AcUJ9anKuvUAJKaQVHbkYShmrlSHG35gV/NIkPgJojk=";
   };
 
-  nativeBuildInputs = [ pkg-config meson ninja gobject-introspection ];
-  buildInputs = [ glib libpulseaudio ];
+  nativeBuildInputs = [
+    pkg-config
+    meson
+    ninja
+    gobject-introspection
+  ];
+  buildInputs = [
+    glib
+    libpulseaudio
+  ];
 
   postPatch = ''
-    cat > meson.build <<'MESON_EOF'
-project('cinnamon-desktop', 'c', version : '6.6.2', meson_version : '>=0.56.0')
-pkgconfig = import('pkgconfig')
-gnome = import('gnome')
-use_alsa = false
-rootInclude = include_directories('.')
-conf = configuration_data()
-conf.set('HAVE_INTROSPECTION', true)
-conf.set('HAVE_ALSA', false)
-conf.set_quoted('PACKAGE_VERSION', '6.6.2')
-conf.set_quoted('GETTEXT_PACKAGE', 'cinnamon-desktop')
-conf.set_quoted('GNOMELOCALEDIR', '/usr/share/locale')
-configure_file(output: 'config.h', configuration: conf)
-subdir('libcvc')
-MESON_EOF
+        cat > meson.build <<'MESON_EOF'
+    project('cinnamon-desktop', 'c', version : '6.6.2', meson_version : '>=0.56.0')
+    pkgconfig = import('pkgconfig')
+    gnome = import('gnome')
+    use_alsa = false
+    rootInclude = include_directories('.')
+    conf = configuration_data()
+    conf.set('HAVE_INTROSPECTION', true)
+    conf.set('HAVE_ALSA', false)
+    conf.set_quoted('PACKAGE_VERSION', '6.6.2')
+    conf.set_quoted('GETTEXT_PACKAGE', 'cinnamon-desktop')
+    conf.set_quoted('GNOMELOCALEDIR', '/usr/share/locale')
+    configure_file(output: 'config.h', configuration: conf)
+    subdir('libcvc')
+    MESON_EOF
   '';
 
   meta = with lib; {

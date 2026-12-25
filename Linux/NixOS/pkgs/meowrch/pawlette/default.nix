@@ -1,9 +1,10 @@
-{ lib
-, python3
-, fetchFromGitHub
-, meowrch-themes
-, glib
-, makeWrapper
+{
+  lib,
+  python3,
+  fetchFromGitHub,
+  meowrch-themes,
+  glib,
+  makeWrapper,
 }:
 
 python3.pkgs.buildPythonApplication rec {
@@ -44,7 +45,11 @@ python3.pkgs.buildPythonApplication rec {
         'self.gsettings_key, theme_name]; mode = "prefer-light" if "latte" in theme_name else "prefer-dark"; subprocess.run(["${glib}/bin/gsettings", "set", "org.gnome.desktop.interface", "color-scheme", mode], check=False) #'
   '';
 
-  nativeBuildInputs = [ python3.pkgs.setuptools python3.pkgs.wheel makeWrapper ];
+  nativeBuildInputs = [
+    python3.pkgs.setuptools
+    python3.pkgs.wheel
+    makeWrapper
+  ];
   propagatedBuildInputs = with python3.pkgs; [
     loguru
     packaging

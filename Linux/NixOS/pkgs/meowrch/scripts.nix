@@ -1,42 +1,48 @@
-{ lib
-, stdenvNoCC
-, fetchFromGitHub
-, python3
-, bash
-, coreutils
-, findutils
-, gawk
-, gnugrep
-, gnused
-, procps
-, systemd
-, brightnessctl
-, pamixer
-, playerctl
-, hyprland ? null
-, awww
-, rofi
-, wl-clipboard
-, cliphist
-, networkmanager
-, bluez
-, upower
-, dunst
-, util-linux
-, jq
-, imagemagick
-, curl
-, zenity
-, libnotify
-, bc
-, hyprpicker
-, hyprlock
-, wlr-randr
-, makeWrapper
+{
+  lib,
+  stdenvNoCC,
+  fetchFromGitHub,
+  python3,
+  bash,
+  coreutils,
+  findutils,
+  gawk,
+  gnugrep,
+  gnused,
+  procps,
+  systemd,
+  brightnessctl,
+  pamixer,
+  playerctl,
+  hyprland ? null,
+  awww,
+  rofi,
+  wl-clipboard,
+  cliphist,
+  networkmanager,
+  bluez,
+  upower,
+  dunst,
+  util-linux,
+  jq,
+  imagemagick,
+  curl,
+  zenity,
+  libnotify,
+  bc,
+  hyprpicker,
+  hyprlock,
+  wlr-randr,
+  makeWrapper,
 }:
 
 let
-  pythonWithPackages = python3.withPackages (ps: with ps; [ psutil pyyaml ]);
+  pythonWithPackages = python3.withPackages (
+    ps: with ps; [
+      psutil
+      pyyaml
+    ]
+  );
   runtimeDependencies = [
     pythonWithPackages
     bash
@@ -68,7 +74,8 @@ let
     hyprpicker
     hyprlock
     wlr-randr
-  ] ++ lib.optional (hyprland != null) hyprland;
+  ]
+  ++ lib.optional (hyprland != null) hyprland;
 in
 stdenvNoCC.mkDerivation rec {
   pname = "meowrch-scripts";

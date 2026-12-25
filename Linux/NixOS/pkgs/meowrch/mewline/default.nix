@@ -1,26 +1,27 @@
-{ lib
-, python3Packages
-, fetchFromGitHub
-, pkg-config
-, gtk3
-, gtk4
-, gtk-layer-shell
-, libadwaita
-, gobject-introspection
-, wrapGAppsHook3
-, dart-sass
-, tesseract
-, gnome-bluetooth
-, upower
-, networkmanager
-, playerctl
-, fabric
-, libcvc
-, libgray
-, libdbusmenuGtk3
-, brightnessctl
-, adwaita-icon-theme
-, hicolor-icon-theme
+{
+  lib,
+  python3Packages,
+  fetchFromGitHub,
+  pkg-config,
+  gtk3,
+  gtk4,
+  gtk-layer-shell,
+  libadwaita,
+  gobject-introspection,
+  wrapGAppsHook3,
+  dart-sass,
+  tesseract,
+  gnome-bluetooth,
+  upower,
+  networkmanager,
+  playerctl,
+  fabric,
+  libcvc,
+  libgray,
+  libdbusmenuGtk3,
+  brightnessctl,
+  adwaita-icon-theme,
+  hicolor-icon-theme,
 }:
 
 python3Packages.buildPythonApplication rec {
@@ -45,9 +46,21 @@ python3Packages.buildPythonApplication rec {
   ];
 
   makeWrapperArgs = [
-    "--prefix" "PATH" ":" "${lib.makeBinPath [ dart-sass brightnessctl ]}"
-    "--prefix" "XDG_DATA_DIRS" ":" "${adwaita-icon-theme}/share"
-    "--prefix" "XDG_DATA_DIRS" ":" "${hicolor-icon-theme}/share"
+    "--prefix"
+    "PATH"
+    ":"
+    "${lib.makeBinPath [
+      dart-sass
+      brightnessctl
+    ]}"
+    "--prefix"
+    "XDG_DATA_DIRS"
+    ":"
+    "${adwaita-icon-theme}/share"
+    "--prefix"
+    "XDG_DATA_DIRS"
+    ":"
+    "${hicolor-icon-theme}/share"
   ];
 
   propagatedBuildInputs = with python3Packages; [
@@ -87,17 +100,20 @@ python3Packages.buildPythonApplication rec {
   ];
 
   pythonRelaxDeps = true;
-  pythonRemoveDeps = [ "pkgconfig" "systemd" ];
+  pythonRemoveDeps = [
+    "pkgconfig"
+    "systemd"
+  ];
 
   postPatch = ''
-    cat >> pyproject.toml <<'EOF'
+        cat >> pyproject.toml <<'EOF'
 
-[tool.setuptools.package-data]
-mewline = ["styles/**/*.scss", "styles/**/*.css"]
-EOF
-    substituteInPlace src/mewline/constants.py \
-      --replace 'THEME_STYLE = STYLES_FOLDER / "theme.scss"' \
-        'THEME_STYLE = APP_CACHE_DIRECTORY / "theme.scss"'
+    [tool.setuptools.package-data]
+    mewline = ["styles/**/*.scss", "styles/**/*.css"]
+    EOF
+        substituteInPlace src/mewline/constants.py \
+          --replace 'THEME_STYLE = STYLES_FOLDER / "theme.scss"' \
+            'THEME_STYLE = APP_CACHE_DIRECTORY / "theme.scss"'
   '';
 
   postInstall = ''
