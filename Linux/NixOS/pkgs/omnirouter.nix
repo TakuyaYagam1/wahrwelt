@@ -26,17 +26,17 @@ let
 in
 buildNpmPackage' rec {
   pname = "omnirouter";
-  version = "3.8.55";
+  version = "3.8.56";
 
   src = fetchFromGitHub {
     owner = "diegosouzapw";
     repo = "OmniRoute";
-    rev = "v3.8.55";
-    hash = "sha256-ULyE2q7+6APWARF1CQC5l96l+NwVx0P7mAKI69cR4j0=";
+    rev = "v3.8.56";
+    hash = "sha256-iVgZFtiBl9RItHH2tGC0fyhXYQF9MLr3z8tSpvmPK8Q=";
   };
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-QYXNj1SVf9s2d/SWgHarFwFfQm45X696WBez2Iw1aA4=";
+  npmDepsHash = "sha256-DH+YycpuWqG2ZZfJRmsefdjijNTyk2iJbRExNml7Iqk=";
 
   nativeBuildInputs = [
     python311
