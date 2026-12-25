@@ -15,9 +15,37 @@ let
     else
       import ../../pkgs/meowrch { inherit pkgs; };
 
-  inherit (packageSet) mewline pawlette;
+  inherit (packageSet) pawlette;
   meowrchThemes = packageSet.meowrch-themes;
-  meowrchScripts = packageSet.meowrch-scripts;
+  themes = "${meowrchThemes}/share/pawlette";
+  inherit (import ./wallpaper.nix { inherit pkgs packageSet; }) meowrchScripts background;
+  theme = pkgs.writeShellApplication {
+    name = "meowrch-theme";
+    runtimeInputs = [
+      pkgs.rofi
+      pkgs.jq
+      pkgs.coreutils
+    ];
+    text = builtins.readFile ./theme.sh;
+    runtimeEnv.MEOWRCH_THEMES = themes;
+  };
+
+  mewline = packageSet.mewline.overrideAttrs (old: {
+    postPatch = old.postPatch + ''
+      # Use the merged, writable palette rather than the immutable stock theme.
+      cd src/mewline
+      rm styles/theme.scss
+      sed -i 's|@use "../theme.scss"|@use "theme.scss"|' styles/*/*.scss
+      substituteInPlace utils/theming.py \
+        --replace-fail 'sass {cnst.MAIN_STYLE} {cnst.COMPILED_STYLE}' \
+          'sass --load-path=\"{cnst.APP_CACHE_DIRECTORY}\" \"{cnst.MAIN_STYLE}\" \"{cnst.COMPILED_STYLE}\"'
+      substituteInPlace __main__.py \
+        --replace-fail '# CSS will be recompiled by the styles monitor above' 'process_and_apply_css(app)'
+      substituteInPlace widgets/dynamic_island/pawlette_themes.py \
+        --replace-fail '["pawlette", "set-theme", theme_name]' '["${theme}/bin/meowrch-theme", theme_name]'
+      cd ../..
+    '';
+  });
   fabricCli = packageSet.fabric-cli;
   meowrchTools = packageSet.meowrch-tools;
 
@@ -35,13 +63,18 @@ let
         Network) widget=network ;;
         Bluetooth) widget=bluetooth ;;
         Sound) exec pavucontrol ;;
-        Wallpapers) widget=wallpapers ;;
-        Themes) widget=pawlette-themes ;;
+        Wallpapers) exec ${meowrchScripts}/bin/rofi-menus/wallpaper-selector.sh ;;
+        Themes) exec ${theme}/bin/meowrch-theme ;;
         *) exit 1 ;;
       esac
       exec fabric-cli invoke-action mewline dynamic-island-open "$widget"
     '';
   };
+
+  wallpaperConfig = pkgs.writeText "meowrch-wallpaper.conf" ''
+    WALLPAPER_IMAGE_DIRS+=("$HOME/Pictures/Wallpapers")
+    WALLPAPER_VIDEO_DIRS+=("$HOME/Pictures/Wallpapers")
+  '';
 
   mewlineConfig = pkgs.writeText "meowrch-mewline-config.json" (
     builtins.toJSON {
@@ -52,14 +85,13 @@ let
   );
 
   rofiTheme = ''
+    @import "${config.xdg.configHome}/meowrch/palette.rasi"
     * {
-      bg-col: #1e1e2e;
-      bg-col-light: #313244;
-      border-col: #b4befe;
-      selected-col: #45475a;
-      blue: #89b4fa;
-      fg-col: #cdd6f4;
-      grey: #6c7086;
+      bg-col: @main-bg;
+      border-col: @main-br;
+      selected-col: @select-bg;
+      blue: @main-br;
+      fg-col: @main-fg;
       width: 600px;
       font: "JetBrainsMono Nerd Font 11";
       background-color: transparent;
@@ -109,7 +141,7 @@ let
 
     element selected {
       background-color: @selected-col;
-      text-color: @fg-col;
+      text-color: @select-fg;
     }
 
     element-text, element-icon {
@@ -146,6 +178,8 @@ in
         fabricCli
         meowrchScripts
         meowrchTools
+        background
+        theme
         controlCenter
         pkgs.rofi
         pkgs.brightnessctl
@@ -175,11 +209,20 @@ in
 
       activation.meowrchSeedMewline = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${homeLibs.dotfiles.mutableJsonShellHelpers}
-        ensure_real_directory "$HOME/.cache/meowrch" || exit $?
-        ensure_real_directory "$HOME/.cache/meowrch/mewline" || exit $?
-        seed_if_missing "$HOME/.cache/meowrch/mewline/config.json" ${mewlineConfig} || exit $?
+        ensure_real_directory "$HOME/.config/mewline" || exit $?
+        ensure_real_directory "$HOME/.config/mewline/themes" || exit $?
+        for palette in ${themes}/*/configs/mewline/themes/*.scss; do
+          seed_if_missing "$HOME/.config/mewline/themes/''${palette##*/}" "$palette" || exit $?
+        done
+        seed_if_missing "$HOME/.config/mewline/config.json" ${mewlineConfig} || exit $?
+        ensure_real_directory "$HOME/.config/meowrch" || exit $?
+        seed_if_missing "$HOME/.config/meowrch/palette.rasi" ${themes}/catppuccin-mocha/configs/rofi/theme.rasi || exit $?
+        seed_if_missing "$HOME/.config/meowrch/wallpaper.conf" ${wallpaperConfig} || exit $?
       '';
     };
+
+    xdg.dataFile."meowrch/assets/random.png".source =
+      "${meowrchScripts}/share/meowrch/assets/random.png";
 
     xdg.configFile = {
       "meowrch/hyprlock.conf".source = "${pkgs.hyprlock}/share/hypr/hyprlock.conf";
@@ -188,6 +231,9 @@ in
       "rofi/selecting.rasi".text = ''
         @import "${config.xdg.configHome}/rofi/themes/meowrch.rasi"
         configuration { show-icons: true; }
+        listview { lines: 4; columns: 2; }
+        element-icon { size: 88px; }
+        element-text { vertical-align: 0.5; }
       '';
     };
 

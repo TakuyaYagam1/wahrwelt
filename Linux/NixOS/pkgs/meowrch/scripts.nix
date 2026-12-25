@@ -92,6 +92,7 @@ stdenvNoCC.mkDerivation rec {
     cd "$src/home/.local/bin"
     install -Dm755 -t "$out/bin" *.sh system-info.py meowrch-hyprbars meowrch-wallpaper
     install -Dm755 -t "$out/bin/rofi-menus" rofi-menus/*.sh
+    install -Dm644 ../share/meowrch/assets/random.png "$out/share/meowrch/assets/random.png"
     # The wallpaper manager sources these files relative to its own location.
     cp -r wallpaper "$out/bin/"
     sed -i '1i#!${pythonWithPackages}/bin/python3' "$out/bin/system-info.py"

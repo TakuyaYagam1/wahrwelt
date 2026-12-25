@@ -71,7 +71,7 @@ hyprctl reload
 
 | Keys | Action |
 | --- | --- |
-| `Super+Shift+W` | Toggle the shell selector: Noctalia, Caelestia, End4 (Official/pC), or Meowrch |
+| `Super+Shift+W` | Open the shell selector, release the modifiers, then press `1` Noctalia, `2` Caelestia, `3` End4 (Official/pC), or `4` Meowrch |
 
 An explicit choice uses a destination-aware honeycomb transition. Caelestia,
 Noctalia and Meowrch use `3 + 3 + 3` seconds with three full handoff ticks. End4
@@ -339,6 +339,10 @@ Noctalia v4 and v5 IPC commands.
 Release `Super` alone to toggle the Rofi app launcher. Using `Super` as a
 modifier leaves the launcher closed. `Super+Shift+A`, `Super+Shift+V` and
 `Super+Shift+W` keep their common actions.
+
+Use `Super+K` → `Wallpapers` → `Photos` to select an image from the Meowrch
+collection or `~/Pictures/Wallpapers`. Choose `Themes` in the same settings
+menu for Pawlette themes.
 
 > Modules: `Linux/dots/hypr/meowrch/keybinds.lua`,
 > `Linux/dots/hypr/meowrch/launcher.lua`.

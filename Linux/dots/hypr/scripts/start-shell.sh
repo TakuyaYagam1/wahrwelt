@@ -657,6 +657,12 @@ stop_noctalia() {
   wait_until_stopped "$noctalia_handle" >/dev/null 2>&1 || true
 }
 
+stop_meowrch_background() {
+  if command -v meowrch-background >/dev/null 2>&1; then
+    meowrch-background stop || log "failed to stop Meowrch background"
+  fi
+}
+
 stop_meowrch() {
   log "stopping mewline shell"
   if command -v systemctl >/dev/null 2>&1; then
@@ -664,6 +670,7 @@ stop_meowrch() {
   fi
   kill_matching_pids "$meowrch_handle" TERM
   wait_until_stopped "$meowrch_handle" >/dev/null 2>&1 || true
+  stop_meowrch_background
 }
 
 stop_shell_selector() {
@@ -783,6 +790,9 @@ start_profile_with_retry() {
 }
 
 start_profile_shell() {
+  if [ "$previous" = meowrch ] && [ "$profile" != meowrch ]; then
+    stop_meowrch_background
+  fi
   case "$profile" in
     caelestia)
       dedupe_shell "caelestia" "$caelestia_handle" stop_caelestia || true
@@ -822,6 +832,7 @@ start_profile_shell() {
       dedupe_shell "mewline" "$meowrch_handle" stop_meowrch || true
       if command -v mewline >/dev/null 2>&1; then
         start_profile_with_retry "mewline" "$meowrch_handle" mewline || return 1
+        meowrch-background restore || log "failed to restore Meowrch background"
       else
         log "mewline command not found"
         return 1

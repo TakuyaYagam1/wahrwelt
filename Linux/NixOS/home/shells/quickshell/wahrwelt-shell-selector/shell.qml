@@ -1,4 +1,5 @@
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
@@ -173,18 +174,12 @@ ShellRoot {
                             window.activateSelection(window.selectedIndex);
                             event.accepted = true;
                             return;
-                          case Qt.Key_1:
-                            window.activateSelection(0);
-                            event.accepted = true;
-                            return;
-                          case Qt.Key_2:
-                            window.activateSelection(1);
-                            event.accepted = true;
-                            return;
-                          case Qt.Key_3:
-                            window.activateSelection(2);
-                            event.accepted = true;
-                            return;
+                          default:
+                            const index = event.key - Qt.Key_1;
+                            if (index >= 0 && event.key <= Qt.Key_9 && index < root.cardOptions.length) {
+                              window.activateSelection(index);
+                              event.accepted = true;
+                            }
                           }
                         }
 
@@ -240,6 +235,8 @@ ShellRoot {
               delegate: Rectangle {
                 id: card
 
+                required property int index
+                required property var modelData
                 readonly property var cardData: modelData
                 readonly property bool isSelected: window.selectedIndex === index
                 readonly property bool isHovered: hoverHandler.hovered
@@ -293,7 +290,7 @@ ShellRoot {
                   anchors.fill: parent
                   hoverEnabled: true
                   cursorShape: Qt.PointingHandCursor
-                  onEntered: window.selectedIndex = index
+                  onEntered: window.selectedIndex = card.index
                   onClicked: root.switchShell(SelectorModel.cardTarget(card.cardData, root.activeShell, root.rememberedEnd4Variant))
                 }
 
@@ -310,7 +307,7 @@ ShellRoot {
 
                   Text {
                     anchors.centerIn: parent
-                    text: String(index + 1)
+                    text: String(card.index + 1)
                     color: (card.isSelected || card.isHovered) ? card.cardData.accent : "#d9e1ff"
                     font.pixelSize: 14
                     font.family: "monospace"
@@ -390,13 +387,15 @@ ShellRoot {
                         model: card.cardData.variants
 
                         delegate: Item {
+                          id: variant
+                          required property var modelData
                           width: (variantControl.width - 4) / Math.max(1, card.cardData.variants.length)
                           height: variantControl.height - 4
 
                           Text {
                             anchors.centerIn: parent
-                            text: modelData.variantLabel || modelData.id
-                            color: root.selectedEnd4Variant === modelData.id ? "#10161a" : "#d9e1ff"
+                            text: variant.modelData.variantLabel || variant.modelData.id
+                            color: root.selectedEnd4Variant === variant.modelData.id ? "#10161a" : "#d9e1ff"
                             font.pixelSize: 12
                             font.family: "monospace"
                             font.weight: Font.DemiBold
@@ -406,7 +405,7 @@ ShellRoot {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             preventStealing: true
-                            onClicked: root.switchShell(modelData.id)
+                            onClicked: root.switchShell(variant.modelData.id)
                           }
                         }
                       }
@@ -439,7 +438,7 @@ ShellRoot {
                   id: hoverHandler
                   onHoveredChanged: {
                     if (hovered) {
-                      window.selectedIndex = index;
+                      window.selectedIndex = card.index;
                     }
                   }
                 }
