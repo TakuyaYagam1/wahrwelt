@@ -99,6 +99,12 @@ jobs:
       - name: Check public flake
         run: nix flake check --no-build
 
+      - name: Build and smoke-test personal dependencies
+        timeout-minutes: 90
+        run: |
+          nix build --keep-going --no-link --print-build-logs --no-update-lock-file --no-write-lock-file \
+            "path:${GITHUB_WORKSPACE}?dir=Linux/NixOS/presets/personal#checks.x86_64-linux.personal-dependencies"
+
       - name: Build public shell module check
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.shells-module
 
@@ -214,6 +220,7 @@ jobs:
             ## Testing
 
             - `nix flake check --no-build`
+            - Built and smoke-tested Conan, Python docs, Caelestia, both End4 variants and Meowrch with the updated `personal` lock.
             - `nix build --no-link --print-build-logs .#checks.x86_64-linux.shells-module`
             - preset `nix eval --raw --no-write-lock-file …#checks.x86_64-linux.preset-host.drvPath`
             - `nix build .#wahrwelt --print-build-logs`
