@@ -386,6 +386,7 @@ wahrwelt_selector_pattern='((^|[ /])(qs|quickshell)([[:space:]].*)?-c[[:space:]]
 wahrwelt_noctalia_v5_pattern='(^|/)(noctalia|\.noctalia-wrapped_?)([[:space:]]|$)'
 wahrwelt_noctalia_v4_pattern='(^|[ /])noctalia-shell([[:space:]]|$)|share/noctalia-shell'
 wahrwelt_caelestia_pattern='share/caelestia-shell|caelestia-shell|(^|[ /])caelestia[[:space:]]+shell([[:space:]]|$)'
+wahrwelt_meowrch_pattern='(^|/)mewline([[:space:]]|$)'
 wahrwelt_noctalia_v4_env_pattern='^QS_CONFIG_PATH=.*/share/noctalia-shell$'
 wahrwelt_end4_official_env_pattern='^WAHRWELT_END4_PROFILE=end4$'
 wahrwelt_end4_pc_env_pattern='^WAHRWELT_END4_PROFILE=end4-pc$'
@@ -406,7 +407,7 @@ wahrwelt_runtime_file() {
 
 wahrwelt_valid_shell_profile() {
   case "$1" in
-    caelestia | noctalia | end4 | end4-pc) return 0 ;;
+    caelestia | noctalia | meowrch | end4 | end4-pc) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -421,6 +422,7 @@ wahrwelt_valid_end4_variant() {
 wahrwelt_shell_family() {
   case "$1" in
     end4 | end4-pc) printf '%s' end4 ;;
+    meowrch) printf '%s' meowrch ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -429,6 +431,7 @@ wahrwelt_shell_adapter() {
   case "$1" in
     noctalia) printf '%s' noctalia.keybinds ;;
     caelestia) printf '%s' caelestia.keybinds ;;
+    meowrch) printf '%s' meowrch.keybinds ;;
     end4 | end4-pc) printf '%s' end4-adapter ;;
     *) return 1 ;;
   esac
@@ -438,6 +441,7 @@ wahrwelt_shell_launcher_module() {
   case "$1" in
     noctalia) printf '%s' noctalia.launcher ;;
     caelestia) printf '%s' caelestia.launcher ;;
+    meowrch) printf '%s' meowrch.launcher ;;
     end4 | end4-pc) printf '%s' end4.launcher ;;
     *) return 1 ;;
   esac
@@ -644,6 +648,14 @@ wahrwelt_noctalia_running() {
   wahrwelt_noctalia_pids | grep . >/dev/null
 }
 
+wahrwelt_meowrch_pids() {
+  pgrep -u "$wahrwelt_user_name" -f "$wahrwelt_meowrch_pattern" 2>/dev/null || true
+}
+
+wahrwelt_meowrch_running() {
+  wahrwelt_meowrch_pids | grep . >/dev/null
+}
+
 wahrwelt_end4_profile_pids() {
   local profile="$1"
   local pattern pid
@@ -713,6 +725,7 @@ wahrwelt_detect_shell_adapter() {
   case "$marker" in
     '-- Wahrwelt shell adapter: noctalia') printf '%s' noctalia ;;
     '-- Wahrwelt shell adapter: caelestia') printf '%s' caelestia ;;
+    '-- Wahrwelt shell adapter: meowrch') printf '%s' meowrch ;;
     '-- Wahrwelt shell adapter: end4') printf '%s' end4 ;;
     '-- Wahrwelt shell adapter: end4-pc') printf '%s' end4-pc ;;
     *) return 1 ;;

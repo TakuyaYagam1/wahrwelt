@@ -19,6 +19,7 @@ import (
 const (
 	Caelestia = "caelestia"
 	Noctalia  = "noctalia"
+	Meowrch   = "meowrch"
 	End4      = "end4"
 	End4PC    = "end4-pc"
 

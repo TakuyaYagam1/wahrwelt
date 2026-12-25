@@ -30,6 +30,13 @@ let
       };
       desktopPackages =
         if desktopOrMore then shellOverlays.shellPackagesFor { inherit prev system; } else { };
+      meowrchPackages =
+        if desktopOrMore then
+          {
+            meowrch = import ../pkgs/meowrch { pkgs = prev; };
+          }
+        else
+          { };
       developerPackages =
         if developerOrMore then
           {
@@ -48,7 +55,7 @@ let
           }
         else
           { };
-      flakePackages = corePackages // desktopPackages // developerPackages // personalPackages;
+      flakePackages = corePackages // desktopPackages // meowrchPackages // developerPackages // personalPackages;
       wahrweltPackages = (prev.wahrwelt or (prev.mysetup or { })) // flakePackages;
     in
     flakePackages

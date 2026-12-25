@@ -48,6 +48,9 @@ selector_handle='__selector__'
 caelestia_handle='__caelestia__'
 caelestia_resizer_handle='__caelestia_resizer__'
 noctalia_handle='__noctalia__'
+meowrch_pattern="${wahrwelt_meowrch_pattern:-mewline}"
+# Keep the Mewline matcher as its own handle; shell-process.sh accepts regex handles.
+meowrch_handle="$meowrch_pattern"
 end4_handle='__end4__'
 end4_official_handle='__end4_official__'
 end4_pc_handle='__end4_pc__'
@@ -654,6 +657,15 @@ stop_noctalia() {
   wait_until_stopped "$noctalia_handle" >/dev/null 2>&1 || true
 }
 
+stop_meowrch() {
+  log "stopping mewline shell"
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user stop mewline.service >/dev/null 2>&1 || true
+  fi
+  kill_matching_pids "$meowrch_handle" TERM
+  wait_until_stopped "$meowrch_handle" >/dev/null 2>&1 || true
+}
+
 stop_shell_selector() {
   log "stopping shell selector"
   kill_matching_pids "$selector_handle" TERM
@@ -679,7 +691,7 @@ stop_quickshells() {
   fi
   stop_matching_group \
     "$selector_handle" "$caelestia_handle" "$caelestia_resizer_handle" \
-    "$noctalia_handle" "$end4_handle" >/dev/null 2>&1 || true
+    "$noctalia_handle" "$meowrch_handle" "$end4_handle" >/dev/null 2>&1 || true
 }
 
 stop_inactive_shells() {
@@ -688,10 +700,13 @@ stop_inactive_shells() {
 
   case "$1" in
     caelestia)
-      handles+=("$noctalia_handle" "$end4_handle")
+      handles+=("$noctalia_handle" "$meowrch_handle" "$end4_handle")
       ;;
     noctalia)
-      handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$end4_handle")
+      handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$meowrch_handle" "$end4_handle")
+      ;;
+    meowrch)
+      handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$noctalia_handle" "$end4_handle")
       ;;
     end4 | end4-pc)
       handles+=("$caelestia_handle" "$caelestia_resizer_handle" "$noctalia_handle")
@@ -707,7 +722,7 @@ stop_all_shells_for_switch() {
   local requested="$1"
   local -a handles=(
     "$selector_handle" "$caelestia_handle" "$caelestia_resizer_handle"
-    "$noctalia_handle" "$end4_handle"
+    "$noctalia_handle" "$meowrch_handle" "$end4_handle"
   )
 
   log "stopping existing shell instances"
@@ -803,6 +818,16 @@ start_profile_shell() {
       fi
       ;;
 
+    meowrch)
+      dedupe_shell "mewline" "$meowrch_handle" stop_meowrch || true
+      if command -v mewline >/dev/null 2>&1; then
+        start_profile_with_retry "mewline" "$meowrch_handle" mewline || return 1
+      else
+        log "mewline command not found"
+        return 1
+      fi
+      ;;
+
     end4 | end4-pc)
       local end4_config end4_exact_handle end4_quickshell_path
 
@@ -850,6 +875,7 @@ cleanup_failed_profile_start() {
   case "$failed_profile" in
     caelestia) stop_caelestia ;;
     noctalia) stop_noctalia ;;
+    meowrch) stop_meowrch ;;
     end4 | end4-pc)
       stop_end4
       stop_end4_idle

@@ -195,6 +195,7 @@ func TestEmbeddedManifestDefinesCanonicalAdapters(t *testing.T) {
 	want := map[string]string{
 		Noctalia:  "noctalia.keybinds",
 		Caelestia: "caelestia.keybinds",
+		Meowrch:   "meowrch.keybinds",
 		End4:      "end4-adapter",
 		End4PC:    "end4-adapter",
 	}

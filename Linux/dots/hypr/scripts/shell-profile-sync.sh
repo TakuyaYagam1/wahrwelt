@@ -572,7 +572,7 @@ legacy_runtime_payload_matches() {
   case "$name" in
     hyprland.conf)
       wahrwelt_print_stable_runtime_entrypoint "$runtime/hyprland.conf" | cmp -s - "$path" && return 0
-      for profile in caelestia noctalia end4 end4-pc; do
+      for profile in caelestia noctalia meowrch end4 end4-pc; do
         for namespace in mysetup wahrwelt; do
           {
             printf '# Active Hyprland profile: %s (%s)\n' "$namespace" "$profile"
@@ -598,7 +598,7 @@ legacy_runtime_payload_matches() {
       } | cmp -s - "$path" && return 0
       ;;
     shell-launcher.conf)
-      for profile in caelestia noctalia end4 end4-pc; do
+      for profile in caelestia noctalia meowrch end4 end4-pc; do
         {
           printf '# Active shell launcher profile: %s\n' "$profile"
           printf 'source = %s\n' "$(hypr_dir)/$profile/launcher.conf"
@@ -606,7 +606,7 @@ legacy_runtime_payload_matches() {
       done
       ;;
     shell-keybinds.conf)
-      for profile in caelestia noctalia end4 end4-pc; do
+      for profile in caelestia noctalia meowrch end4 end4-pc; do
         {
           printf '# Active shell keybind profile: %s\n' "$profile"
           printf 'source = %s\n' "$(hypr_dir)/$profile/keybinds.conf"
@@ -869,6 +869,10 @@ validate_profile_ready() {
         log "noctalia command not found for profile=$profile"
         return 1
       fi
+      ;;
+    meowrch)
+      require_file "shell keybind profile" "$dir/meowrch/keybinds.lua" || return 1
+      require_command mewline || return 1
       ;;
     end4 | end4-pc)
       validate_end4_profile_tree || return 1

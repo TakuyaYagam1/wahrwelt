@@ -86,6 +86,7 @@ let
     ./caelestia
     ./noctalia
     ./end4
+    ./meowrch
   ];
 in
 {

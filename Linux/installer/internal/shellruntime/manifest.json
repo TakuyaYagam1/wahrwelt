@@ -48,6 +48,17 @@
       "logo": "assets/illogical-impulse.svg",
       "launcher": "end4/launcher.lua",
       "keybinds": "end4/keybinds.lua"
+    },
+    {
+      "id": "meowrch",
+      "family": "meowrch",
+      "adapter": "meowrch.keybinds",
+      "title": "meowrch",
+      "accent": "#b4befe",
+      "surface": "#1e1e2e",
+      "logo": "assets/noctalia.svg",
+      "launcher": "meowrch/launcher.lua",
+      "keybinds": "meowrch/keybinds.lua"
     }
   ],
   "runtimeFiles": [

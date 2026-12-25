@@ -27,13 +27,14 @@ const profiles = [
     quickshellConfig: "end4-pC",
     variantLabel: "pC",
   },
+  { id: "meowrch", family: "meowrch", title: "meowrch" },
 ];
 
 const cards = selectorModel.buildCards(profiles);
-assert.equal(cards.length, 3, "four profiles must render as three family cards");
+assert.equal(cards.length, 4, "five profiles must render as four family cards");
 assert.deepEqual(
   Array.from(cards, card => card.family),
-  ["noctalia", "caelestia", "end4"],
+  ["noctalia", "caelestia", "end4", "meowrch"],
 );
 assert.deepEqual(
   Array.from(cards[2].variants, variant => variant.id),

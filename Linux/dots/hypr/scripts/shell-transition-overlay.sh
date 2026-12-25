@@ -21,7 +21,7 @@ wahrwelt_shell_transition_cleanup_deadline_us=
 
 wahrwelt_shell_transition_profile_bridge_duration_us() {
   case "${1:-}" in
-    caelestia | noctalia) printf '%s\n' 3000000 ;;
+    caelestia | noctalia | meowrch) printf '%s\n' 3000000 ;;
     end4 | end4-pc) printf '%s\n' 5000000 ;;
     *) return 1 ;;
   esac
@@ -462,6 +462,7 @@ wahrwelt_shell_transition_profile_handle() {
   case "$1" in
     caelestia) printf '%s\n' "${caelestia_handle:-__caelestia__}" ;;
     noctalia) printf '%s\n' "${noctalia_handle:-__noctalia__}" ;;
+    meowrch) printf '%s\n' "${meowrch_handle:-$wahrwelt_meowrch_pattern}" ;;
     end4) printf '%s\n' "${end4_official_handle:-__end4_official__}" ;;
     end4-pc) printf '%s\n' "${end4_pc_handle:-__end4_pc__}" ;;
     *) return 1 ;;

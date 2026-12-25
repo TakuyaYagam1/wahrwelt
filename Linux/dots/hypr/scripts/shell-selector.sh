@@ -83,6 +83,11 @@ detect_shell_from_processes() {
     return 0
   fi
 
+  if wahrwelt_meowrch_running; then
+    printf '%s' meowrch
+    return 0
+  fi
+
   return 1
 }
 
