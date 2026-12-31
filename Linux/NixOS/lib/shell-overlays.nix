@@ -7,13 +7,13 @@ let
       system ? prev.stdenv.hostPlatform.system,
     }:
     let
-      # Upstream uses the Git SHA for Nix but builds a Python wheel named caelestia-1.
       pins = import ./preset-inputs.nix { preset = "desktop"; };
       cliVersion = prev.lib.removePrefix "v" (builtins.baseNameOf pins.caelestia-cli.url);
-      cli = inputs.caelestia-cli.packages.${system}.default.overridePythonAttrs (old: {
+      cli = inputs.caelestia-cli.packages.${system}.default.overrideAttrs (old: {
+        __intentionallyOverridingVersion = true;
         pname = "caelestia";
         version = cliVersion;
-        env = old.env // {
+        env = (old.env or { }) // {
           SETUPTOOLS_SCM_PRETEND_VERSION = cliVersion;
         };
       });
