@@ -176,6 +176,9 @@ let
     typst
     ghgrab
   ];
+  luaTools = with pkgs; [
+    lua
+  ];
 in
 {
   devTools =
@@ -184,6 +187,7 @@ in
     ++ goTools
     ++ jsTools
     ++ rustTools
+    ++ luaTools
     ++ iacTools
     ++ containerTools
     ++ generalTools;
