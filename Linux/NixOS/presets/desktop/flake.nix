@@ -32,7 +32,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     caelestia-shell = {
-      url = "github:caelestia-dots/shell/v2.6.0";
+      url = "github:caelestia-dots/shell/v2.7.0";
       inputs = {
         caelestia-cli.follows = "caelestia-cli";
         nixpkgs.follows = "nixpkgs";
@@ -40,7 +40,7 @@
       };
     };
     caelestia-cli = {
-      url = "github:caelestia-dots/cli/v1.1.4";
+      url = "github:caelestia-dots/cli/v2.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     quickshell = {
