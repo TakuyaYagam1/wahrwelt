@@ -1,10 +1,10 @@
 {
-  version = "20.10192.1";
+  version = "20.12914.0";
 
   sources = {
     x86_64-linux = {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_amd64.deb";
-      hash = "sha256-DJz/qqGj0PjlK5UDUe65M48RCmfr8qLf7bAXrtBaK2E=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.12914.0_amd64.deb";
+      hash = "sha256-66I/HywV6Ts1gVin9qdFB7hl93x6q91W2NeuyrAfBro=";
     };
   };
 }
